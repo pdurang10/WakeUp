@@ -5,7 +5,7 @@ public class MenuPrincipal : MonoBehaviour
 {
     public GameObject panelOpciones;
 
-    public string escenaJuego = "Show";
+    public string escenaJuego = "Juego";
 
     public void NuevaPartida()
     {

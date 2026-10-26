@@ -2550,7 +2550,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuPrincipal
   panelOpciones: {fileID: 1240503261}
-  escenaJuego: Show
+  escenaJuego: Juego
 --- !u!1 &1994570400
 GameObject:
   m_ObjectHideFlags: 0
