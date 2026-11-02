@@ -10,6 +10,10 @@ public class DoorPivot : MonoBehaviour
 
     [Header("Pivot Settings")]
     public float hingeOffset = 0f;
+    [Tooltip("Coloca la bisagra en el centro del grosor de la puerta, para que gire sin separarse del tabique.")]
+    public bool centerHingeInDepth = true;
+    [Tooltip("Ajuste fino, en metros, a lo largo del grosor de la puerta (prueba valores entre -0.05 y 0.05).")]
+    public float hingeDepthOffset = 0f;
     [Tooltip("Eje local que corresponde a la anchura de la puerta.")]
     public Vector3 localWidthAxis = Vector3.right;
 
@@ -129,6 +133,14 @@ public class DoorPivot : MonoBehaviour
             }
         }
 
+        Vector3 depthAxis = Vector3.Cross(widthAxis, rotationAxis).normalized;
+        if (centerHingeInDepth)
+        {
+            float mid = Vector3.Dot((min + max) * 0.5f, depthAxis);
+            float cur = Vector3.Dot(hingeLocalPosition, depthAxis);
+            hingeLocalPosition += depthAxis * (mid - cur);
+        }
+        hingeLocalPosition += depthAxis * hingeDepthOffset;
         Vector3 hingeWorldPosition =
             transform.TransformPoint(hingeLocalPosition);
         hingeWorldPosition +=
