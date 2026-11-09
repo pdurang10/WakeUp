@@ -23659,6 +23659,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -29307,6 +29309,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -33680,6 +33684,8 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -41486,6 +41492,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -43302,6 +43310,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -48030,6 +48040,8 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -52816,6 +52828,8 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -62920,6 +62934,8 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -66158,6 +66174,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -67757,6 +67775,8 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -70480,6 +70500,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0.01
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -78175,6 +78197,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -81254,6 +81278,8 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -84620,6 +84646,8 @@ MonoBehaviour:
   openAngle: 87
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -91079,6 +91107,8 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -99995,6 +100025,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0.01
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -112128,6 +112160,8 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -112994,6 +113028,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -113979,6 +114015,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -114144,6 +114182,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -114972,6 +115012,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -124009,11 +124051,23 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.y
       value: -179.724
       objectReference: {fileID: 0}
+    - target: {fileID: 8604430742502646948, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
     - target: {fileID: 8604493625292303692, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 123
       objectReference: {fileID: 0}
+    - target: {fileID: 8604499633051545620, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
     - target: {fileID: 8604576712537950770, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
+    - target: {fileID: 8604639024287645434, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 123
       objectReference: {fileID: 0}
@@ -124029,11 +124083,39 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 123
       objectReference: {fileID: 0}
+    - target: {fileID: 8604700770285963400, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
     - target: {fileID: 8604719015059922540, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 123
       objectReference: {fileID: 0}
+    - target: {fileID: 8604725143090690082, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
     - target: {fileID: 8604727305006825642, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
+    - target: {fileID: 8604842251446419608, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
+    - target: {fileID: 8604846705588166214, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
+    - target: {fileID: 8604937225737032266, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
+    - target: {fileID: 8604969872868820600, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
+    - target: {fileID: 8605000089079645840, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 123
       objectReference: {fileID: 0}
@@ -124045,6 +124127,14 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 123
       objectReference: {fileID: 0}
+    - target: {fileID: 8605051710045927974, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
+    - target: {fileID: 8605071681103130500, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
     - target: {fileID: 8605099728537489648, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 123
@@ -124053,11 +124143,31 @@ PrefabInstance:
       propertyPath: m_Name
       value: Asylum
       objectReference: {fileID: 0}
+    - target: {fileID: 8605295316502358482, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
+    - target: {fileID: 8605295731548553692, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
+    - target: {fileID: 8605299833823428640, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
+    - target: {fileID: 8605304111659335720, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
     - target: {fileID: 8605306798500905740, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 123
       objectReference: {fileID: 0}
     - target: {fileID: 8605360470183604796, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 123
+      objectReference: {fileID: 0}
+    - target: {fileID: 8605373707829133456, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 123
       objectReference: {fileID: 0}
