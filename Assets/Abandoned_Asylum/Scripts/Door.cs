@@ -8,6 +8,7 @@ public class Door : MonoBehaviour
     public float openSpeed = 100f;
 
     private bool isOpen;
+    public bool IsOpen => isOpen;
     private float currentAngle;
     private Vector3 hingePosition;
 
