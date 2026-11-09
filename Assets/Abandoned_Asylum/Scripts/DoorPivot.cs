@@ -24,6 +24,7 @@ public class DoorPivot : MonoBehaviour
     public bool moveWindows = true;
 
     private bool isOpen;
+    public bool IsOpen => isOpen;
     private float currentAngle;
 
     private Transform pivot;
