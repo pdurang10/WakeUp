@@ -23659,6 +23659,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -25324,6 +25326,75 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1291821140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &374056126
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1517136800295736206, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_Name
+      value: Pin Needle - Red (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2.8005
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.781
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -11.2448
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
 --- !u!1 &374790918
 GameObject:
   m_ObjectHideFlags: 0
@@ -29307,6 +29378,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -33680,6 +33753,8 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -41486,6 +41561,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -43302,6 +43379,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -45270,6 +45349,75 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 769055273}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &771969543
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1517136800295736206, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_Name
+      value: Pin Needle - Red
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.44
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 5.5474205
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -6.6527
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587745414027183762, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2413b0a4c6fb1d94ea2d0425484e7688, type: 3}
 --- !u!1 &778986621
 GameObject:
   m_ObjectHideFlags: 0
@@ -48030,6 +48178,8 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -52816,6 +52966,8 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -62920,6 +63072,8 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -66158,6 +66312,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -67757,6 +67913,8 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -70480,6 +70638,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0.01
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -78175,6 +78335,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -81254,6 +81416,8 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -84620,6 +84784,8 @@ MonoBehaviour:
   openAngle: 87
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -91079,6 +91245,8 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -99995,6 +100163,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0.01
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -112128,6 +112298,8 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -112994,6 +113166,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -113979,6 +114153,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -114144,6 +114320,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -114972,6 +115150,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 100
   hingeOffset: 0
+  centerHingeInDepth: 1
+  hingeDepthOffset: 0
   localWidthAxis: {x: 1, y: 0, z: 0}
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
@@ -125670,3 +125850,5 @@ SceneRoots:
   - {fileID: 428270586}
   - {fileID: 450408361}
   - {fileID: 1746087884}
+  - {fileID: 771969543}
+  - {fileID: 374056126}
