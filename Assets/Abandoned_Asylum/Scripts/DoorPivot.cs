@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.AI;
 using System.Collections.Generic;
 
 public class DoorPivot : MonoBehaviour
@@ -23,6 +24,10 @@ public class DoorPivot : MonoBehaviour
     [Tooltip("Añade al giro las piezas hermanas cuyo nombre contenga 'window'.")]
     public bool moveWindows = true;
 
+    [Header("NavMesh")]
+    [Tooltip("Recorta el NavMesh alrededor de la hoja cuando la puerta está abierta, para que el monstruo (NavMeshAgent) no la atraviese.")]
+    public bool recortarNavMeshAbierta = true;
+
     private bool isOpen;
     public bool IsOpen => isOpen;
     private float currentAngle;
@@ -30,6 +35,8 @@ public class DoorPivot : MonoBehaviour
     private Transform pivot;
     private Quaternion initialPivotRotation;
     private Vector3 worldRotationAxis;
+
+    private NavMeshObstacle obstacle;
 
     private readonly List<Transform> movingParts =
         new List<Transform>();
@@ -106,6 +113,21 @@ public class DoorPivot : MonoBehaviour
             }
         }
 
+        // Obstáculo de NavMesh: solo recorta cuando la puerta está abierta y quieta.
+        if (recortarNavMeshAbierta)
+        {
+            obstacle = GetComponent<NavMeshObstacle>();
+            if (obstacle == null) obstacle = gameObject.AddComponent<NavMeshObstacle>();
+
+            obstacle.shape = NavMeshObstacleShape.Box;
+            obstacle.center = (min + max) * 0.5f;
+            obstacle.size = max - min;
+            // false: recorta al instante al activar 'carving' (con true esperaría ~0.5 s quieto
+            // y el monstruo reanudaría con la ruta vieja). Solo se activa al terminar de abrir.
+            obstacle.carveOnlyStationary = false;
+            obstacle.carving = false;
+        }
+
         // Busca el extremo correspondiente a las bisagras.
         float minProjection = float.PositiveInfinity;
         float maxProjection = float.NegativeInfinity;
@@ -147,7 +169,7 @@ public class DoorPivot : MonoBehaviour
         hingeWorldPosition +=
             transform.TransformDirection(localWidthAxis.normalized)
             * hingeOffset;
-        
+
 
         // Crea un pivote auxiliar sin cambiar la jerarquía manualmente en el editor.
         GameObject pivotObject =
@@ -214,6 +236,14 @@ public class DoorPivot : MonoBehaviour
                 currentAngle,
                 worldRotationAxis
             ) * initialPivotRotation;
+
+        // Solo recorta el NavMesh con la puerta abierta del todo (la hoja ya está en su sitio final).
+        if (obstacle != null)
+        {
+            bool debeRecortar = isOpen && Mathf.Approximately(currentAngle, targetAngle);
+            if (obstacle.carving != debeRecortar)
+                obstacle.carving = debeRecortar;
+        }
     }
 
     private void OnDestroy()
@@ -225,4 +255,3 @@ public class DoorPivot : MonoBehaviour
         }
     }
 }
-
