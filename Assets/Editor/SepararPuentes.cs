@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 public class SepararPuentes
 {
-    // Tolerancia para reconocer vertices coincidentes
+    // Tolerancia para reconocer vertices coincidentes.
     const float TOLERANCIA = 0.0001f;
 
     struct PositionKey
