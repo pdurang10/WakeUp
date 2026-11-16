@@ -83,6 +83,14 @@ public class Deambular : MonoBehaviour
     public float tiempoAbrirPuerta = 1.2f;
     [Tooltip("Capas donde buscar puertas. Si pones las puertas en su propia capa, es más fiable.")]
     public LayerMask capasPuertas = ~0;
+    [Tooltip("Forma más sencilla: nombre EXACTO del estado de atacar en el Animator (el rectángulo en la ventana Animator). " +
+             "Si lo rellenas, reproduce ese estado directamente, sin trigger ni transición de entrada.")]
+    public string estadoAbrirPuerta = "";
+    [Tooltip("Alternativa: nombre del parámetro Trigger del Animator que lanza la animación (necesita transición desde Any State). " +
+             "Solo se usa si 'Estado Abrir Puerta' está vacío. Vacío en los dos = se queda en idle.")]
+    public string disparadorAbrirPuerta = "Atacar";
+    [Tooltip("Segundos desde que empieza la animación hasta que la puerta se abre (cuando la mano llega a la puerta).")]
+    public float retrasoAperturaPuerta = 0.5f;
 
     [Header("Esperas (idle)")]
     public float esperaMin = 2f;
@@ -156,6 +164,9 @@ public class Deambular : MonoBehaviour
     // Puertas.
     bool abriendoPuerta;
     float tiempoPuerta;
+    float tiempoDesdeInicioPuerta;
+    Door puertaNormalPendiente;
+    DoorPivot puertaPivotePendiente;
     readonly RaycastHit[] golpesPuerta = new RaycastHit[16];
 
     void Awake()
@@ -209,6 +220,18 @@ public class Deambular : MonoBehaviour
         if (abriendoPuerta)
         {
             tiempoPuerta -= Time.deltaTime;
+            tiempoDesdeInicioPuerta += Time.deltaTime;
+
+            // La puerta se abre cuando la mano llega a ella (o al terminar, si el retraso es mayor que la espera).
+            if ((puertaNormalPendiente != null || puertaPivotePendiente != null)
+                && (tiempoDesdeInicioPuerta >= retrasoAperturaPuerta || tiempoPuerta <= 0f))
+            {
+                if (puertaNormalPendiente != null) puertaNormalPendiente.Interact();
+                if (puertaPivotePendiente != null) puertaPivotePendiente.Interact();
+                puertaNormalPendiente = null;
+                puertaPivotePendiente = null;
+            }
+
             if (tiempoPuerta <= 0f)
             {
                 abriendoPuerta = false;
@@ -769,7 +792,7 @@ public class Deambular : MonoBehaviour
             if (normal != null)
             {
                 if (normal.IsOpen) continue;
-                normal.Interact();
+                puertaNormalPendiente = normal;
                 EmpezarAbrirPuerta(normal.name);
                 return true;
             }
@@ -778,7 +801,7 @@ public class Deambular : MonoBehaviour
             if (pivote != null)
             {
                 if (pivote.IsOpen) continue;
-                pivote.Interact();
+                puertaPivotePendiente = pivote;
                 EmpezarAbrirPuerta(pivote.name);
                 return true;
             }
@@ -792,8 +815,25 @@ public class Deambular : MonoBehaviour
         if (depurar) Debug.Log("Deambular: abre la puerta '" + nombrePuerta + "'.", this);
         abriendoPuerta = true;
         tiempoPuerta = tiempoAbrirPuerta;
+        tiempoDesdeInicioPuerta = 0f;
         agente.isStopped = true;
         PonerAnimacionCaminando(false);
+
+        // Animación de "atacar" (la mano hacia la puerta) en vez de idle.
+        if (animator != null)
+        {
+            if (!string.IsNullOrEmpty(estadoAbrirPuerta))
+            {
+                int hash = Animator.StringToHash(estadoAbrirPuerta);
+                if (animator.HasState(0, hash)) animator.CrossFade(hash, 0.1f, 0);
+                else Debug.LogWarning("Deambular: el Animator no tiene un estado llamado '" + estadoAbrirPuerta +
+                                      "' en la capa 0. Revisa el nombre en la ventana Animator.", this);
+            }
+            else if (!string.IsNullOrEmpty(disparadorAbrirPuerta))
+            {
+                animator.SetTrigger(disparadorAbrirPuerta);
+            }
+        }
     }
 
     void PonerAnimacionCaminando(bool caminando)
