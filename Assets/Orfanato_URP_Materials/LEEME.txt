@@ -1,0 +1,24 @@
+MATERIALES ORFANATO - UNITY URP
+
+Contenido:
+- MAT_Wall_AgedPlaster: yeso envejecido crema/beige.
+- MAT_Floor_OldStone: baldosa de piedra/terrazo gris antiguo.
+- MAT_Ceiling_AgedPlaster: yeso envejecido claro para techo.
+- MAT_Wall_Baseboard: piedra/yeso gris pardo para zócalos.
+
+Instalación:
+1. Copia la carpeta Orfanato_URP_Materials dentro de Assets de tu proyecto Unity.
+2. Espera a que Unity importe las texturas.
+3. En el Inspector de las texturas *_Normal.png, confirma Texture Type = Normal map.
+   (El script de instalación asigna el mapa normal al material; Unity puede pedir confirmación
+   para convertirlo al tipo Normal Map).
+4. En Unity, selecciona Tools > Orfanato > Crear materiales URP.
+5. Los materiales aparecerán en Assets/Orfanato_URP_Materials/Materials.
+
+Uso en MazePathBuilder:
+- groundMaterial = MAT_Floor_OldStone
+- wallMaterial = MAT_Wall_AgedPlaster
+- roofMaterial = MAT_Ceiling_AgedPlaster
+
+MAT_Wall_Baseboard se puede usar en un zócalo adicional si lo añades a la geometría.
+Las texturas son mapas procedurales de 1024x1024 diseñados para repetirse (seamless).
