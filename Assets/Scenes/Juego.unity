@@ -327,6 +327,8 @@ Transform:
   - {fileID: 753467839}
   - {fileID: 428270586}
   - {fileID: 1291821140}
+  - {fileID: 450408361}
+  - {fileID: 1746087884}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &46604735
@@ -3037,7 +3039,7 @@ RectTransform:
   - {fileID: 1703900467}
   - {fileID: 1926371334}
   - {fileID: 23105768}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 835841637}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
@@ -5378,7 +5380,6 @@ Transform:
   - {fileID: 511772357627355303}
   - {fileID: 552682644}
   - {fileID: 740428041}
-  - {fileID: 895779592}
   - {fileID: 1711805602}
   - {fileID: 591391955}
   m_Father: {fileID: 1963069402}
@@ -5786,13 +5787,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 450408360}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 1.77, y: 0, z: -1.55}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 231411835}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 23295602}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &450408362
 MonoBehaviour:
@@ -7023,7 +7024,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MenuPausa
   panelPausa: {fileID: 1261225768}
   panelInventario: {fileID: 1168396789}
+  escenaMenu: MenuPrincipal
   controladorJugador: {fileID: 1774308138}
+  avisoGuardado: {fileID: 0}
+  segundosAviso: 2
+  guardarPuertas: 1
+  guardarMonstruo: 1
+  monstruo: {fileID: 0}
 --- !u!1 &547431898
 GameObject:
   m_ObjectHideFlags: 0
@@ -10638,6 +10645,39 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 835327041}
   m_Mesh: {fileID: 4300000, guid: 30da8668a7420d54793bf7690641f6d3, type: 2}
+--- !u!1 &835841636
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 835841637}
+  m_Layer: 0
+  m_Name: --- INTERFAZ ---
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &835841637
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 835841636}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.06745, y: 1.11015, z: -10.28502}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 276579323}
+  - {fileID: 1542628254}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &838427167
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11713,11 +11753,11 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 431987702}
+    m_TransformParent: {fileID: 1223718954}
     m_Modifications:
     - target: {fileID: 1688681252880343036, guid: 57e549fec46b88141b24db12b598046e, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.6999999
+      value: 0.69999987
       objectReference: {fileID: 0}
     - target: {fileID: 1688681252880343036, guid: 57e549fec46b88141b24db12b598046e, type: 3}
       propertyPath: m_LocalScale.y
@@ -11725,31 +11765,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1688681252880343036, guid: 57e549fec46b88141b24db12b598046e, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 21.03363
+      value: -0.52504593
       objectReference: {fileID: 0}
     - target: {fileID: 1688681252880343036, guid: 57e549fec46b88141b24db12b598046e, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.25009584
+      value: -0.43533123
       objectReference: {fileID: 0}
     - target: {fileID: 1688681252880343036, guid: 57e549fec46b88141b24db12b598046e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 2.8249998
+      value: 0.00063217897
       objectReference: {fileID: 0}
     - target: {fileID: 1688681252880343036, guid: 57e549fec46b88141b24db12b598046e, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7071068
+      value: -0.99998164
       objectReference: {fileID: 0}
     - target: {fileID: 1688681252880343036, guid: 57e549fec46b88141b24db12b598046e, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0
+      value: 0.00000003774827
       objectReference: {fileID: 0}
     - target: {fileID: 1688681252880343036, guid: 57e549fec46b88141b24db12b598046e, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.7071068
+      value: 0.0060662627
       objectReference: {fileID: 0}
     - target: {fileID: 1688681252880343036, guid: 57e549fec46b88141b24db12b598046e, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: 2.2888529e-10
       objectReference: {fileID: 0}
     - target: {fileID: 1688681252880343036, guid: 57e549fec46b88141b24db12b598046e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -15654,6 +15694,11 @@ MonoBehaviour:
   localRotationAxis: {x: 0, y: 1, z: 0}
   moveWindows: 1
   recortarNavMeshAbierta: 1
+--- !u!4 &1223718954 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8610718889798666164, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+  m_PrefabInstance: {fileID: 8606311150561899606}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1225706784
 GameObject:
   m_ObjectHideFlags: 0
@@ -17773,7 +17818,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1397555837}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 547238272}
+        m_TargetAssemblyTypeName: MenuPausa, Assembly-CSharp
+        m_MethodName: GuardarPartida
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1397555837
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18380,7 +18437,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1433797346}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 547238272}
+        m_TargetAssemblyTypeName: MenuPausa, Assembly-CSharp
+        m_MethodName: VolverAlMenu
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1433797346
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19760,12 +19829,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1542628251}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.06745, y: -1.11015, z: 10.28502}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 835841637}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1543510146
 MonoBehaviour:
@@ -22292,12 +22361,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1746087883}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 68.4, y: 10.6, z: -203.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 23295602}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &1746087885
 BoxCollider:
@@ -27609,7 +27678,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2108903838}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 547238272}
+        m_TargetAssemblyTypeName: MenuPausa, Assembly-CSharp
+        m_MethodName: CargarPartida
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &2108903838
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35428,6 +35509,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8601886773751821610, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1259208980}
+    - targetCorrespondingSourceObject: {fileID: 8610718889798666164, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 895779592}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8604497250531805192, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
       insertIndex: -1
@@ -36730,10 +36814,7 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 450408361}
-  - {fileID: 1746087884}
   - {fileID: 23295602}
   - {fileID: 700941418}
   - {fileID: 2025744123}
-  - {fileID: 276579323}
-  - {fileID: 1542628254}
+  - {fileID: 835841637}
