@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 [DefaultExecutionOrder(100)]
 public class MenuPausa : MonoBehaviour
@@ -35,6 +36,10 @@ public class MenuPausa : MonoBehaviour
     [Tooltip("Opcional: objeto (por ejemplo un texto 'Partida guardada') que se muestra unos segundos al guardar.")]
     public GameObject avisoGuardado;
     public float segundosAviso = 2f;
+    [Tooltip("Botón de cargar partida: se desactiva (y se ve en gris) si no hay partida guardada.")]
+    public Button botonCargar;
+    [Tooltip("Panel de confirmación al salir al menú (texto + botones Sí y No). Empieza desactivado.")]
+    public GameObject panelConfirmarSalir;
     [Tooltip("Guarda qué puertas están abiertas (scripts Door y DoorPivot).")]
     public bool guardarPuertas = true;
     [Tooltip("Guarda dónde está el monstruo.")]
@@ -77,11 +82,14 @@ public class MenuPausa : MonoBehaviour
         panelPausa.SetActive(false);
         panelInventario.SetActive(false);
         if (avisoGuardado != null) avisoGuardado.SetActive(false);
+        if (panelConfirmarSalir != null) panelConfirmarSalir.SetActive(false);
 
         Time.timeScale = 1f;
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+
+        ActualizarBotonCargar();
 
         // Si venimos de "Continuar" o de "Cargar partida", restauramos lo guardado.
         if (PlayerPrefs.GetInt(ClaveCargar, 0) == 1)
@@ -100,7 +108,11 @@ public class MenuPausa : MonoBehaviour
         // Tecla ESC
         if (Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            if (juegoPausado)
+            if (panelConfirmarSalir != null && panelConfirmarSalir.activeSelf)
+            {
+                CancelarSalir();
+            }
+            else if (juegoPausado)
             {
                 Continuar();
             }
@@ -131,6 +143,7 @@ public class MenuPausa : MonoBehaviour
     public void Pausar()
     {
         panelPausa.SetActive(true);
+        ActualizarBotonCargar();
 
         juegoPausado = true;
         Time.timeScale = 0f;
@@ -141,6 +154,7 @@ public class MenuPausa : MonoBehaviour
     public void Continuar()
     {
         panelPausa.SetActive(false);
+        if (panelConfirmarSalir != null) panelConfirmarSalir.SetActive(false);
 
         juegoPausado = false;
         Time.timeScale = 1f;
@@ -148,7 +162,22 @@ public class MenuPausa : MonoBehaviour
         MostrarCursor(false);
     }
 
-    /// <summary>Se enlaza en el On Click del botón "Salir al menú".</summary>
+    /// <summary>Se enlaza en el On Click del botón "Salir al menú" de la pausa: pide confirmación.</summary>
+    public void PedirSalirAlMenu()
+    {
+        if (panelConfirmarSalir != null)
+            panelConfirmarSalir.SetActive(true);
+        else
+            VolverAlMenu(); // Si no hay panel asignado, sale directamente como antes.
+    }
+
+    /// <summary>Se enlaza en el On Click del botón "No" del aviso.</summary>
+    public void CancelarSalir()
+    {
+        if (panelConfirmarSalir != null) panelConfirmarSalir.SetActive(false);
+    }
+
+    /// <summary>Se enlaza en el On Click del botón "Sí" del aviso.</summary>
     public void VolverAlMenu()
     {
         // La pausa deja el tiempo parado y el cursor bloqueado: se devuelven a la normalidad.
@@ -201,6 +230,13 @@ public class MenuPausa : MonoBehaviour
     // ---------------------------------------------------------------------
     // Guardado manual (botones "Guardar partida" y "Cargar partida" de la pausa)
     // ---------------------------------------------------------------------
+
+    /// <summary>Pone el botón "Cargar partida" en gris si no hay partida guardada.</summary>
+    void ActualizarBotonCargar()
+    {
+        if (botonCargar != null)
+            botonCargar.interactable = PlayerPrefs.GetInt(ClaveGuardada, 0) == 1;
+    }
 
     // Identifica cada puerta por su nombre y su posición inicial (cerrada).
     // Es estable aunque reordenes la jerarquía; solo se rompe si mueves la puerta de sitio.
@@ -273,6 +309,9 @@ public class MenuPausa : MonoBehaviour
 
         PlayerPrefs.SetInt(ClaveGuardada, 1);
         PlayerPrefs.Save();
+
+        // Ya hay partida guardada: el botón "Cargar partida" deja de estar en gris.
+        ActualizarBotonCargar();
 
         Debug.Log("MenuPausa: partida guardada. Jugador en " + jugador.position);
 
