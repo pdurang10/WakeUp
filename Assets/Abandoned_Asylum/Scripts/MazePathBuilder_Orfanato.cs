@@ -19,6 +19,10 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
 
     [Header("Camino")]
     [Min(0.1f)] public float width = 3f;
+    [Tooltip("Anchura del pasillo al llegar al laberinto. Pon el mismo valor que Width para mantener una anchura constante.")]
+    [Min(0.1f)] public float endWidth = 3f;
+    [Tooltip("Longitud de la transición en la que el pasillo cambia de anchura antes de llegar al laberinto.")]
+    [Min(0f)] public float endWidthTransitionLength = 2f;
     [Min(0.05f)] public float thickness = 0.3f;
     public Material groundMaterial;
 
@@ -84,6 +88,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         public Vector3 right;
         public Vector3 forward;
         public float distance;
+        public float width;
     }
 
     private class SurfaceBuilder
@@ -307,20 +312,35 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
             lastPosition = position;
         }
 
+        float totalLength = result[result.Count - 1].distance;
+        float transitionLength = Mathf.Max(0f, endWidthTransitionLength);
+        float transitionStart = Mathf.Max(0f, totalLength - transitionLength);
+
+        for (int i = 0; i < result.Count; i++)
+        {
+            float t = transitionLength <= 0.001f
+                ? 0f
+                : Mathf.InverseLerp(transitionStart, totalLength, result[i].distance);
+
+            PathSample sample = result[i];
+            sample.width = Mathf.Lerp(width, endWidth, t);
+            result[i] = sample;
+        }
+
         return result;
     }
 
     private void BuildFloorMesh(Transform root, List<PathSample> s)
     {
         SurfaceBuilder mesh = new SurfaceBuilder();
-        float half = width * 0.5f;
-
         for (int i = 0; i < s.Count - 1; i++)
         {
-            Vector3 l0 = s[i].position - s[i].right * half;
-            Vector3 r0 = s[i].position + s[i].right * half;
-            Vector3 l1 = s[i + 1].position - s[i + 1].right * half;
-            Vector3 r1 = s[i + 1].position + s[i + 1].right * half;
+            float half0 = s[i].width * 0.5f;
+            float half1 = s[i + 1].width * 0.5f;
+            Vector3 l0 = s[i].position - s[i].right * half0;
+            Vector3 r0 = s[i].position + s[i].right * half0;
+            Vector3 l1 = s[i + 1].position - s[i + 1].right * half1;
+            Vector3 r1 = s[i + 1].position + s[i + 1].right * half1;
 
             Vector3 down = Vector3.down;
             float u0 = s[i].distance;
@@ -355,7 +375,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
 
     private void AddFloorEndCaps(SurfaceBuilder mesh, PathSample p, bool startCap)
     {
-        float half = width * 0.5f;
+        float half = p.width * 0.5f;
         Vector3 l = p.position - p.right * half;
         Vector3 r = p.position + p.right * half;
         Vector3 lb = l + Vector3.down * thickness;
@@ -368,13 +388,14 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
     private void BuildWallMesh(Transform root, List<PathSample> s, int side)
     {
         SurfaceBuilder mesh = new SurfaceBuilder();
-        float centerOffset = width * 0.5f + wallThickness * 0.5f;
         float halfDepth = wallThickness * 0.5f;
 
         for (int i = 0; i < s.Count - 1; i++)
         {
-            Vector3 center0 = s[i].position + s[i].right * (side * centerOffset);
-            Vector3 center1 = s[i + 1].position + s[i + 1].right * (side * centerOffset);
+            float centerOffset0 = s[i].width * 0.5f + wallThickness * 0.5f;
+            float centerOffset1 = s[i + 1].width * 0.5f + wallThickness * 0.5f;
+            Vector3 center0 = s[i].position + s[i].right * (side * centerOffset0);
+            Vector3 center1 = s[i + 1].position + s[i + 1].right * (side * centerOffset1);
             Vector3 inner0 = center0 - s[i].right * (side * halfDepth);
             Vector3 inner1 = center1 - s[i + 1].right * (side * halfDepth);
             Vector3 outer0 = center0 + s[i].right * (side * halfDepth);
@@ -406,8 +427,8 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
                 new Vector2(u1, 0), new Vector2(u1, wallThickness));
         }
 
-        AddWallEndCap(mesh, s[0], side, centerOffset, halfDepth, true);
-        AddWallEndCap(mesh, s[s.Count - 1], side, centerOffset, halfDepth, false);
+        AddWallEndCap(mesh, s[0], side, halfDepth, true);
+        AddWallEndCap(mesh, s[s.Count - 1], side, halfDepth, false);
 
         CreateMeshObject(side < 0 ? "Wall_L_Continuous" : "Wall_R_Continuous",
                          root, mesh, wallMaterial);
@@ -415,8 +436,9 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
 
     private void AddWallEndCap(
         SurfaceBuilder mesh, PathSample p, int side,
-        float centerOffset, float halfDepth, bool startCap)
+        float halfDepth, bool startCap)
     {
+        float centerOffset = p.width * 0.5f + halfDepth;
         Vector3 center = p.position + p.right * (side * centerOffset);
         Vector3 inner = center - p.right * (side * halfDepth);
         Vector3 outer = center + p.right * (side * halfDepth);
@@ -431,16 +453,17 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
     private void BuildRoofMesh(Transform root, List<PathSample> s)
     {
         SurfaceBuilder mesh = new SurfaceBuilder();
-        float half = (width + wallThickness * 2f + roofExtraWidth) * 0.5f;
         float bottomY = wallHeight;
         float topY = wallHeight + roofThickness;
 
         for (int i = 0; i < s.Count - 1; i++)
         {
-            Vector3 l0 = s[i].position - s[i].right * half + Vector3.up * bottomY;
-            Vector3 r0 = s[i].position + s[i].right * half + Vector3.up * bottomY;
-            Vector3 l1 = s[i + 1].position - s[i + 1].right * half + Vector3.up * bottomY;
-            Vector3 r1 = s[i + 1].position + s[i + 1].right * half + Vector3.up * bottomY;
+            float half0 = (s[i].width + wallThickness * 2f + roofExtraWidth) * 0.5f;
+            float half1 = (s[i + 1].width + wallThickness * 2f + roofExtraWidth) * 0.5f;
+            Vector3 l0 = s[i].position - s[i].right * half0 + Vector3.up * bottomY;
+            Vector3 r0 = s[i].position + s[i].right * half0 + Vector3.up * bottomY;
+            Vector3 l1 = s[i + 1].position - s[i + 1].right * half1 + Vector3.up * bottomY;
+            Vector3 r1 = s[i + 1].position + s[i + 1].right * half1 + Vector3.up * bottomY;
 
             Vector3 lt0 = l0 + Vector3.up * roofThickness;
             Vector3 rt0 = r0 + Vector3.up * roofThickness;
@@ -451,12 +474,12 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
             float u1 = s[i + 1].distance;
 
             mesh.AddQuad(l0, r0, l1, r1, Vector3.down,
-                new Vector2(u0, 0), new Vector2(u0, half * 2),
-                new Vector2(u1, 0), new Vector2(u1, half * 2));
+                new Vector2(u0, 0), new Vector2(u0, half0 * 2f),
+                new Vector2(u1, 0), new Vector2(u1, half1 * 2f));
 
             mesh.AddQuad(lt0, lt1, rt0, rt1, Vector3.up,
                 new Vector2(u0, 0), new Vector2(u1, 0),
-                new Vector2(u0, half * 2), new Vector2(u1, half * 2));
+                new Vector2(u0, half0 * 2f), new Vector2(u1, half1 * 2f));
 
             mesh.AddQuad(l0, l1, lt0, lt1, -s[i].right,
                 new Vector2(u0, 0), new Vector2(u1, 0),
@@ -473,13 +496,14 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
     private void BuildBaseboardMesh(Transform root, List<PathSample> s, int side)
     {
         SurfaceBuilder mesh = new SurfaceBuilder();
-        float centerOffset = width * 0.5f - baseboardDepth * 0.5f;
         float halfDepth = baseboardDepth * 0.5f;
 
         for (int i = 0; i < s.Count - 1; i++)
         {
-            Vector3 center0 = s[i].position + s[i].right * (side * centerOffset);
-            Vector3 center1 = s[i + 1].position + s[i + 1].right * (side * centerOffset);
+            float centerOffset0 = s[i].width * 0.5f - halfDepth;
+            float centerOffset1 = s[i + 1].width * 0.5f - halfDepth;
+            Vector3 center0 = s[i].position + s[i].right * (side * centerOffset0);
+            Vector3 center1 = s[i + 1].position + s[i + 1].right * (side * centerOffset1);
             Vector3 inner0 = center0 - s[i].right * (side * halfDepth);
             Vector3 inner1 = center1 - s[i + 1].right * (side * halfDepth);
             Vector3 outer0 = center0 + s[i].right * (side * halfDepth);
@@ -528,6 +552,8 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         // Conserva la colision que antes proporcionaban los cubos.
         MeshCollider meshCollider = go.AddComponent<MeshCollider>();
         meshCollider.sharedMesh = mesh;
+        meshCollider.convex = false;
+        meshCollider.cookingOptions = MeshColliderCookingOptions.CookForFasterSimulation;
     }
 
     private void PlaceDecorationsAndLights(Transform root, List<PathSample> s)
@@ -611,7 +637,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
 
         Vector3 inward = -p.right * side;
         Vector3 position = p.position
-            + p.right * (side * width * 0.5f)
+            + p.right * (side * p.width * 0.5f)
             + inward * decorationOffset
             + Vector3.up * decorationHeight;
 
@@ -624,7 +650,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
     {
         Vector3 inward = -p.right * side;
         Vector3 position = p.position
-            + p.right * (side * width * 0.5f)
+            + p.right * (side * p.width * 0.5f)
             + inward * sconceOffset
             + Vector3.up * sconceHeight;
 
