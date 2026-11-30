@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class MenuPrincipal : MonoBehaviour
 {
@@ -7,16 +8,29 @@ public class MenuPrincipal : MonoBehaviour
 
     public string escenaJuego = "Juego";
 
+    [Tooltip("Botón de continuar: se desactiva (y se ve en gris) si no hay partida guardada.")]
+    public Button botonContinuar;
+
+    void Start()
+    {
+        if (botonContinuar != null)
+        {
+            botonContinuar.interactable = PlayerPrefs.GetInt(MenuPausa.ClaveGuardada, 0) == 1;
+        }
+    }
+
     public void NuevaPartida()
     {
-        PlayerPrefs.DeleteKey("PartidaGuardada");
+        MenuPausa.BorrarGuardado();
         SceneManager.LoadScene(escenaJuego);
     }
 
     public void ContinuarPartida()
     {
-        if (PlayerPrefs.GetInt("PartidaGuardada", 0) == 1)
+        if (PlayerPrefs.GetInt(MenuPausa.ClaveGuardada, 0) == 1)
         {
+            // La escena del juego lee esta marca al empezar y coloca al jugador donde guardó.
+            PlayerPrefs.SetInt(MenuPausa.ClaveCargar, 1);
             SceneManager.LoadScene(escenaJuego);
         }
         else
