@@ -57,6 +57,7 @@ public class FilmProjectorController : MonoBehaviour
         vp.playOnAwake = false;
         vp.isLooping = false;
         vp.renderMode = VideoRenderMode.RenderTexture;
+        vp.aspectRatio = VideoAspectRatio.FitInside;
         vp.audioOutputMode = VideoAudioOutputMode.AudioSource;
         vp.SetTargetAudioSource(0, audioSrc);
         vp.loopPointReached += _ => StopProjection();
@@ -167,13 +168,32 @@ public class FilmProjectorController : MonoBehaviour
         if (rt != null)
             rt.Release();
 
-        rt = new RenderTexture(
-            (int)tape.video.width,
-            (int)tape.video.height,
-            0
-        );
+        int videoWidth = (int)tape.video.width;
+        int videoHeight = (int)tape.video.height;
+
+        rt = new RenderTexture(videoWidth, videoHeight, 0);
 
         rt.Create();
+        
+        float videoAspect = (float)videoWidth / videoHeight;
+        float screenAspect = 5.453f / 3.766f;
+
+        float scaleX = 1f;
+        float scaleY = 1f;
+
+        if (videoAspect > screenAspect)
+            scaleX = screenAspect / videoAspect;
+        else
+            scaleY = videoAspect / screenAspect;
+        
+        Vector2 textureScale = new Vector2(scaleX, scaleY);
+        Vector2 textureOffset = new Vector2(
+            (1f - scaleX) / 2f,
+            (1f - scaleY) / 2f
+        );
+
+        screenMat.SetTextureScale("_BaseMap", textureScale);
+        screenMat.SetTextureOffset("_BaseMap", textureOffset);
 
         vp.targetTexture = rt;
         vp.clip = tape.video;
