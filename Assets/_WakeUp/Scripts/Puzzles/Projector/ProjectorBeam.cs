@@ -101,7 +101,11 @@ public class ProjectorBeam : MonoBehaviour
     void Update()
     {
         if (!projectorLight) return;
-        if (projectorLight.enabled != beamOn) Apply();
+        if (projectorLight.enabled != beamOn ||
+            (beam != null && beam.activeSelf != beamOn))
+        {
+            Apply();
+        }
         if (beamOn && flicker > 0f)
             projectorLight.intensity = baseIntensity * (1f + (Mathf.PerlinNoise(Time.time * 18f, 0f) - 0.5f) * 2f * flicker);
     }
