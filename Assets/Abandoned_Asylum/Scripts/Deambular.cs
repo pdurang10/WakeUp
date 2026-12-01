@@ -117,6 +117,20 @@ public class Deambular : MonoBehaviour
     [Tooltip("Al oír algo, el monstruo se mueve más rápido (1 = igual que paseando).")]
     public float multiplicadorVelocidadAlerta = 1.4f;
 
+    [Header("Persecución y búsqueda")]
+    public bool permitirPersecucion = true;
+    public string estadoCorrer = "RUN";
+    public float tiempoRuidoParaCorrer = 2f;
+    public float multiplicadorVelocidadCorrer = 2.5f;
+    public float memoriaRuido = 3f;
+    public float duracionBusqueda = 15f;
+    public float radioBusqueda = 5f;
+    public float transicionCorrer = 0.15f;
+    [Tooltip("Velocidad natural del clip RUN a 1x. Cero = estimación automática.")]
+    public float velocidadReferenciaCorrer = 0f;
+    bool persiguiendo, buscando;
+    float inicioRuido = -1000f, ultimoRuido = -1000f, finBusqueda;
+
     [Header("Ataque al jugador")]
     [Tooltip("Si está activado, ataca cuando toca al jugador.")]
     public bool atacarAlTocar = true;
@@ -130,6 +144,29 @@ public class Deambular : MonoBehaviour
     public float retrasoGolpe = 1f;
     [Tooltip("Segundos de pausa después de un ataque antes de poder atacar otra vez.")]
     public float pausaEntreAtaques = 1.5f;
+    [Header("Ataque alternativo")]
+    public string estadoAtaqueAlternativo = "KRIT ATTACK";
+    [Range(0f, 1f)] public float probabilidadAtaqueAlternativo = 0.3f;
+    public float tiempoAtaqueAlternativo = 3f;
+    public float retrasoGolpeAlternativo = 1f;
+    public float transicionAtaque = 0.15f;
+    [Header("Obstáculos del ataque")]
+    public LayerMask capasObstaculosAtaque = ~0;
+    public float alturaComprobacionAtaque = 1f;
+    float retrasoGolpeActual;
+    [Header("Giro durante el ataque")]
+    public float velocidadGiroAtaque = 120f;
+    public float anticipacionBloqueoGiro = 0.25f;
+    [Range(5f, 180f)] public float anguloImpacto = 55f;
+
+    [Header("Sospecha")]
+    public bool permitirSospecha = true;
+    public string estadoSospecha = "IDOL 2";
+    public float duracionSospecha = 1.5f;
+    public float velocidadGiroSospecha = 90f;
+    bool sospechando;
+    float tiempoSospecha;
+
     [Tooltip("Se ejecuta cuando el golpe alcanza al jugador. Aquí enlazarás la muerte / reinicio más adelante.")]
     public UnityEvent alAtacarJugador;
 
@@ -256,6 +293,17 @@ public class Deambular : MonoBehaviour
             CalibrarConPies(); // instantáneo: no se nota en pantalla
         }
 
+        if (velocidadReferenciaCorrer <= 0f && animator != null && animator.runtimeAnimatorController != null)
+        {
+            foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
+            {
+                if (!clip.name.ToLowerInvariant().Contains("run")) continue;
+                Vector3 v = clip.averageSpeed;
+                float velocidad = new Vector2(v.x, v.z).magnitude * Mathf.Abs(animator.transform.lossyScale.x);
+                if (velocidad > 0.05f) velocidadReferenciaCorrer = velocidad;
+                break;
+            }
+        }
         calibrando = false;
         agente.speed = velocidadCaminar;
 
@@ -304,7 +352,7 @@ public class Deambular : MonoBehaviour
         if (calibrando || !agente.isOnNavMesh) return;
 
         // Permite cambiar la velocidad en el Inspector mientras juegas.
-        agente.speed = velocidadCaminar * (investigando ? multiplicadorVelocidadAlerta : 1f);
+        agente.speed = velocidadCaminar * (persiguiendo ? multiplicadorVelocidadCorrer : investigando ? multiplicadorVelocidadAlerta : 1f);
 
         ActualizarVelocidadAnimacion();
         RegistrarVisita();
@@ -315,12 +363,12 @@ public class Deambular : MonoBehaviour
         {
             tiempoAtaqueRestante -= Time.deltaTime;
             tiempoDesdeAtaque += Time.deltaTime;
-            MirarAlJugador();
+            if (tiempoDesdeAtaque < Mathf.Max(0f, retrasoGolpeActual - anticipacionBloqueoGiro)) MirarAlJugador();
 
-            if (!golpeDado && tiempoDesdeAtaque >= retrasoGolpe)
+            if (!golpeDado && tiempoDesdeAtaque >= retrasoGolpeActual)
             {
                 golpeDado = true;
-                alAtacarJugador.Invoke();
+                if (JugadorAlAlcance(1f, true) && JugadorFrenteAlAtaque()) alAtacarJugador?.Invoke();
             }
 
             if (tiempoAtaqueRestante <= 0f)
@@ -333,6 +381,7 @@ public class Deambular : MonoBehaviour
                 }
 
                 atacando = false;
+                agente.updateRotation = true;
                 VolverACaminar();
                 Esperar();
             }
@@ -366,14 +415,44 @@ public class Deambular : MonoBehaviour
                 abriendoPuerta = false;
                 agente.isStopped = false;
                 PonerAnimacionCaminando(true);
-                VolverACaminar();
+                if (persiguiendo) ReproducirEstado(estadoCorrer, transicionCorrer);
+                else VolverACaminar();
             }
             return;
         }
 
-        if (!esperando && abrirPuertas && DetectarPuertaCerrada()) return;
+        if (sospechando)
+        {
+            if (detectarRuido) EscucharJugador();
+            GirarHacia(puntoRuido, velocidadGiroSospecha);
+            tiempoSospecha -= Time.deltaTime;
+            if (tiempoSospecha <= 0f)
+            {
+                sospechando = false;
+                agente.updateRotation = true;
+                investigando = true;
+                destinosRestantes = 0;
+                VolverACaminar();
+                IrA(puntoRuido, false);
+            }
+            return;
+        }
+
+        if (!esperando && !agente.isStopped && abrirPuertas && DetectarPuertaCerrada()) return;
 
         if (detectarRuido) EscucharJugador();
+        if (sospechando) return;
+
+        if (persiguiendo && Time.time - ultimoRuido > Mathf.Max(0.1f, memoriaRuido))
+        {
+            persiguiendo = false;
+            VolverACaminar();
+        }
+        if (buscando && Time.time >= finBusqueda)
+        {
+            Esperar();
+            return;
+        }
 
         if (esperando)
         {
@@ -402,8 +481,23 @@ public class Deambular : MonoBehaviour
 
         if (llego || atascado)
         {
-            // Llegó al sitio del ruido y el jugador está justo delante: va a por él en vez de quedarse en idle.
-            if (investigando && !atascado && AcercarseAlJugadorCercano()) return;
+            if (investigando)
+            {
+                if (!atascado && Time.time - ultimoRuido <= Mathf.Max(0.1f, memoriaRuido))
+                {
+                    // Espera en el último punto oído, sin consultar la posición real del jugador.
+                    agente.isStopped = true;
+                    if (animator != null) ReproducirEstado("IDOL", 0.15f);
+                    return;
+                }
+                IniciarBusqueda();
+                return;
+            }
+            if (buscando)
+            {
+                ElegirPuntoBusqueda();
+                return;
+            }
 
             if (destinosRestantes > 0)
             {
@@ -618,10 +712,11 @@ public class Deambular : MonoBehaviour
 
         float objetivo = 1f; // en idle, la animación va a su velocidad normal
 
-        if (!esperando && !abriendoPuerta && !atacando && velocidadReferenciaAnimacion > 0.01f)
+        if (!esperando && !abriendoPuerta && !atacando && !sospechando && velocidadReferenciaAnimacion > 0.01f)
         {
             float velocidadReal = agente.velocity.magnitude;
-            objetivo = Mathf.Clamp(velocidadReal / velocidadReferenciaAnimacion, animacionMin, animacionMax);
+            float referencia = persiguiendo ? (velocidadReferenciaCorrer > 0.05f ? velocidadReferenciaCorrer : velocidadCaminar * multiplicadorVelocidadCorrer) : velocidadReferenciaAnimacion;
+            objetivo = agente.isStopped ? 1f : Mathf.Clamp(velocidadReal / Mathf.Max(0.05f, referencia), animacionMin, animacionMax);
         }
 
         animator.speed = Mathf.Lerp(animator.speed, objetivo, suavizado * Time.deltaTime);
@@ -943,8 +1038,38 @@ public class Deambular : MonoBehaviour
 
     void OirRuido(Vector3 punto)
     {
+        if (Time.time - ultimoRuido > Mathf.Max(0.1f, intervaloOido * 2.5f)) inicioRuido = Time.time;
+        ultimoRuido = Time.time;
+        if (buscando) { buscando = false; investigando = true; agente.isStopped = true; }
+        bool correr = permitirPersecucion && investigando && !sospechando &&
+            Time.time - inicioRuido >= Mathf.Max(0f, tiempoRuidoParaCorrer) &&
+            animator != null && animator.HasState(0, Animator.StringToHash(estadoCorrer));
+        if (correr && !persiguiendo)
+        {
+            persiguiendo = true;
+            ReproducirEstado(estadoCorrer, transicionCorrer);
+        }
+        if (sospechando)
+        {
+            puntoRuido = punto;
+            return;
+        }
+        if (permitirSospecha && !investigando && animator != null &&
+            !string.IsNullOrEmpty(estadoSospecha) && animator.HasState(0, Animator.StringToHash(estadoSospecha)))
+        {
+            sospechando = true;
+            esperando = false;
+            puntoRuido = punto;
+            tiempoSospecha = Mathf.Max(0.1f, duracionSospecha);
+            agente.isStopped = true;
+            agente.ResetPath();
+            agente.updateRotation = false;
+            animator.speed = 1f;
+            animator.CrossFadeInFixedTime(Animator.StringToHash(estadoSospecha), 0.15f, 0, 0f);
+            return;
+        }
         // Si ya va hacia un sitio casi igual, no recalcula el camino en cada comprobación.
-        if (investigando && !esperando && Vector3.Distance(punto, puntoRuido) < 1f) return;
+        if (investigando && !esperando && !agente.isStopped && Vector3.Distance(punto, puntoRuido) < 0.5f) return;
 
         if (depurar) Debug.Log("Deambular: oye al jugador en " + punto + ".", this);
 
@@ -952,6 +1077,44 @@ public class Deambular : MonoBehaviour
         puntoRuido = punto;
         destinosRestantes = 0;
         IrA(punto, false);
+        ReproducirEstado(persiguiendo ? estadoCorrer : estadoCaminar, transicionCorrer);
+    }
+
+    void ReproducirEstado(string estado, float transicion)
+    {
+        if (animator == null || string.IsNullOrEmpty(estado)) return;
+        int hash = Animator.StringToHash(estado);
+        if (!animator.HasState(0, hash)) return;
+        if (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).shortNameHash == hash) return;
+        if (!animator.IsInTransition(0) && animator.GetCurrentAnimatorStateInfo(0).shortNameHash == hash) return;
+        animator.CrossFadeInFixedTime(hash, Mathf.Max(0f, transicion), 0, 0f);
+    }
+
+    void IniciarBusqueda()
+    {
+        investigando = false;
+        persiguiendo = false;
+        buscando = true;
+        finBusqueda = Time.time + Mathf.Max(0f, duracionBusqueda);
+        destinosRestantes = 0;
+        VolverACaminar();
+        ElegirPuntoBusqueda();
+    }
+
+    void ElegirPuntoBusqueda()
+    {
+        for (int i = 0; i < 20; i++)
+        {
+            Vector2 offset = UnityEngine.Random.insideUnitCircle * Mathf.Max(1f, radioBusqueda);
+            Vector3 p = puntoRuido + new Vector3(offset.x, 0f, offset.y);
+            if (!NavMesh.SamplePosition(p, out NavMeshHit hit, 1.5f, agente.areaMask)) continue;
+            if (Mathf.Abs(hit.position.y - puntoRuido.y) > 1.5f || Vector3.Distance(hit.position, transform.position) < 1.5f) continue;
+            if (!EsAlcanzable(hit.position)) continue;
+            IrA(hit.position, false);
+            ReproducirEstado(estadoCaminar, 0.15f);
+            return;
+        }
+        Esperar();
     }
 
     // ---------------------------------------------------------------------
@@ -964,7 +1127,7 @@ public class Deambular : MonoBehaviour
         Vector3 d = jugador.position - transform.position;
         if (Mathf.Abs(d.y) > 1.5f) return false;
         d.y = 0f;
-        return d.magnitude <= distanciaAtaque * margen;
+        return d.magnitude <= distanciaAtaque * margen && !ObstaculoEntreJugador();
     }
 
     // Si el jugador está muy cerca (aunque no lo toque aún), se acerca hasta tocarlo. Devuelve true si lo hace.
@@ -983,35 +1146,66 @@ public class Deambular : MonoBehaviour
         return true;
     }
 
+    bool ObstaculoEntreJugador()
+    {
+        if (jugador == null) return true;
+        Vector3 origen = transform.position + Vector3.up * alturaComprobacionAtaque;
+        Vector3 destino = cuerpoJugador != null
+            ? cuerpoJugador.transform.TransformPoint(cuerpoJugador.center)
+            : jugador.position + Vector3.up * alturaComprobacionAtaque;
+        Vector3 direccion = destino - origen;
+        if (direccion.sqrMagnitude < 0.0001f) return false;
+        foreach (RaycastHit hit in Physics.RaycastAll(origen, direccion.normalized,
+                     direccion.magnitude, capasObstaculosAtaque, QueryTriggerInteraction.Ignore))
+        {
+            Transform t = hit.collider.transform;
+            if (t == transform || t.IsChildOf(transform)) continue;
+            if (t == jugador || t.IsChildOf(jugador)) continue;
+            return true;
+        }
+        return false;
+    }
+
     void EmpezarAtaque(bool repetir = false)
     {
         if (depurar) Debug.Log("Deambular: ataca al jugador.", this);
 
         // Cancela cualquier otra cosa que estuviera haciendo.
         investigando = false;
+        persiguiendo = false;
+        buscando = false;
+        inicioRuido = ultimoRuido = -1000f;
+        sospechando = false;
+        agente.updateRotation = false;
         abriendoPuerta = false;
         puertaNormalPendiente = null;
         puertaPivotePendiente = null;
 
         atacando = true;
         golpeDado = false;
-        tiempoAtaqueRestante = tiempoAtaque;
+        bool alternativo = animator != null && !string.IsNullOrEmpty(estadoAtaqueAlternativo)
+            && animator.HasState(0, Animator.StringToHash(estadoAtaqueAlternativo))
+            && rng.NextDouble() < probabilidadAtaqueAlternativo;
+        string estadoElegido = alternativo ? estadoAtaqueAlternativo : estadoAtaque;
+        float duracion = Mathf.Max(0.1f, alternativo ? tiempoAtaqueAlternativo : tiempoAtaque);
+        retrasoGolpeActual = Mathf.Clamp(alternativo ? retrasoGolpeAlternativo : retrasoGolpe, 0f, duracion);
+        tiempoAtaqueRestante = duracion;
         tiempoDesdeAtaque = 0f;
-        proximoAtaque = Time.time + tiempoAtaque + pausaEntreAtaques;
+        proximoAtaque = Time.time + duracion + pausaEntreAtaques;
 
         agente.isStopped = true;
         agente.ResetPath();
         PonerAnimacionCaminando(false);
 
-        if (animator != null && !string.IsNullOrEmpty(estadoAtaque))
+        if (animator != null && !string.IsNullOrEmpty(estadoElegido))
         {
-            int hash = Animator.StringToHash(estadoAtaque);
+            int hash = Animator.StringToHash(estadoElegido);
             if (animator.HasState(0, hash))
             {
-                if (repetir) animator.Play(hash, 0, 0f); // reinicia el ataque desde el principio
-                else animator.CrossFade(hash, 0.1f, 0);
+                animator.speed = 1f;
+                animator.CrossFadeInFixedTime(hash, Mathf.Max(0f, transicionAtaque), 0, 0f);
             }
-            else Debug.LogWarning("Deambular: el Animator no tiene un estado llamado '" + estadoAtaque +
+            else Debug.LogWarning("Deambular: el Animator no tiene un estado llamado '" + estadoElegido +
                                   "' en la capa 0.", this);
         }
     }
@@ -1019,11 +1213,24 @@ public class Deambular : MonoBehaviour
     void MirarAlJugador()
     {
         if (jugador == null) return;
-        Vector3 d = jugador.position - transform.position;
+        GirarHacia(jugador.position, velocidadGiroAtaque);
+    }
+
+    void GirarHacia(Vector3 punto, float velocidad)
+    {
+        Vector3 d = punto - transform.position;
         d.y = 0f;
         if (d.sqrMagnitude < 0.01f) return;
         transform.rotation = Quaternion.RotateTowards(transform.rotation,
-            Quaternion.LookRotation(d), 360f * Time.deltaTime);
+            Quaternion.LookRotation(d), Mathf.Max(0f, velocidad) * Time.deltaTime);
+    }
+
+    bool JugadorFrenteAlAtaque()
+    {
+        if (jugador == null) return false;
+        Vector3 d = jugador.position - transform.position;
+        d.y = 0f;
+        return d.sqrMagnitude < 0.0001f || Vector3.Angle(transform.forward, d) <= anguloImpacto;
     }
 
     void IrA(Vector3 destino, bool recordar = true)
@@ -1049,6 +1256,10 @@ public class Deambular : MonoBehaviour
     void Esperar()
     {
         investigando = false;
+        persiguiendo = false;
+        buscando = false;
+        inicioRuido = ultimoRuido = -1000f;
+        VolverACaminar();
 
         // Sin idle: en vez de parar a descansar, elige otro destino y sigue andando.
         if (!permitirIdle && !reintentandoSinIdle)
@@ -1139,7 +1350,7 @@ public class Deambular : MonoBehaviour
 
     void VolverACaminar()
     {
-        if (permitirIdle || animator == null || string.IsNullOrEmpty(estadoCaminar)) return;
+        if (animator == null || string.IsNullOrEmpty(estadoCaminar)) return;
         int hash = Animator.StringToHash(estadoCaminar);
         if (animator.HasState(0, hash)) animator.CrossFade(hash, 0.15f, 0);
         else Debug.LogWarning("Deambular: el Animator no tiene un estado llamado '" + estadoCaminar + "'.", this);
