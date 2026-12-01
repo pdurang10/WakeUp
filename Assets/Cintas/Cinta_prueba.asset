@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Cinta_prueba
   m_EditorClassIdentifier: Assembly-CSharp::FilmTape
   tapeName: Cinta
-  video: {fileID: 0}
-  volume: 1
+  video: {fileID: 32900000, guid: 43f28ab3285aca14080e14a8762d74fc, type: 3}
+  volume: 0
