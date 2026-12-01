@@ -4234,7 +4234,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7533284653800330642, guid: b5a2938b2daf8d940a7aa3912a0bf182, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9107104021477254883, guid: b5a2938b2daf8d940a7aa3912a0bf182, type: 3}
       propertyPath: m_AnchorMax.x
@@ -32827,6 +32827,27 @@ MonoBehaviour:
   estadoAbrirPuerta: ATTACK
   disparadorAbrirPuerta: Atacar
   retrasoAperturaPuerta: 0.5
+  detectarRuido: 1
+  jugador: {fileID: 0}
+  radioRuidoCaminar: 3
+  radioRuidoCorrer: 5
+  velocidadMinimaRuido: 0.5
+  ruidoAtraviesaParedes: 0
+  toleranciaCaminoRuido: 1.5
+  alturaMaximaOido: 2.5
+  intervaloOido: 0.2
+  multiplicadorVelocidadAlerta: 1.4
+  atacarAlTocar: 1
+  distanciaAtaque: 1.3
+  estadoAtaque: ATTACK
+  tiempoAtaque: 3
+  retrasoGolpe: 1
+  pausaEntreAtaques: 1.5
+  alAtacarJugador:
+    m_PersistentCalls:
+      m_Calls: []
+  estadoCaminar: WALKING
+  permitirIdle: 0
   esperaMin: 2
   esperaMax: 6
   animator: {fileID: 0}

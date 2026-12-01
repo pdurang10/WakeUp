@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Events;
 
 /// <summary>
 /// Hace que el monstruo deambule por el mapa. Divide el NavMesh en celdas (por zona y por planta),
@@ -92,7 +93,54 @@ public class Deambular : MonoBehaviour
     [Tooltip("Segundos desde que empieza la animación hasta que la puerta se abre (cuando la mano llega a la puerta).")]
     public float retrasoAperturaPuerta = 0.5f;
 
+    [Header("Detección por ruido (el monstruo es ciego)")]
+    [Tooltip("Si está activado, el monstruo oye al jugador cuando camina o corre.")]
+    public bool detectarRuido = true;
+    [Tooltip("Opcional. Si está vacío, busca el objeto con el script FpsController.")]
+    public Transform jugador;
+    [Tooltip("Distancia (m) a la que oye al jugador CAMINANDO.")]
+    public float radioRuidoCaminar = 3f;
+    [Tooltip("Distancia (m) a la que oye al jugador CORRIENDO. Es el radio máximo.")]
+    public float radioRuidoCorrer = 5f;
+    [Tooltip("Por debajo de esta velocidad (m/s) el jugador está parado y no hace ruido.")]
+    public float velocidadMinimaRuido = 0.5f;
+    [Tooltip("Si está activado, el ruido atraviesa paredes. Desactivado: el sonido tiene que poder " +
+             "llegar andando (por puertas y pasillos), no solo en línea recta.")]
+    public bool ruidoAtraviesaParedes = false;
+    [Tooltip("Con el ruido que no atraviesa paredes: el camino hasta el jugador puede ser como mucho " +
+             "este múltiplo del radio (el sonido rodea esquinas).")]
+    public float toleranciaCaminoRuido = 1.5f;
+    [Tooltip("Diferencia máxima de altura (m) para oír al jugador. Evita oírlo desde otra planta.")]
+    public float alturaMaximaOido = 2.5f;
+    [Tooltip("Cada cuántos segundos comprueba si oye algo.")]
+    public float intervaloOido = 0.2f;
+    [Tooltip("Al oír algo, el monstruo se mueve más rápido (1 = igual que paseando).")]
+    public float multiplicadorVelocidadAlerta = 1.4f;
+
+    [Header("Ataque al jugador")]
+    [Tooltip("Si está activado, ataca cuando toca al jugador.")]
+    public bool atacarAlTocar = true;
+    [Tooltip("Distancia (m) a la que considera que te ha tocado.")]
+    public float distanciaAtaque = 1.6f;
+    [Tooltip("Nombre EXACTO del estado de atacar en el Animator (ej. ATTACK o KRIT ATT).")]
+    public string estadoAtaque = "ATTACK";
+    [Tooltip("Segundos que dura el ataque (la duración del clip, aprox.).")]
+    public float tiempoAtaque = 3f;
+    [Tooltip("Segundos desde que empieza la animación hasta que el golpe da al jugador.")]
+    public float retrasoGolpe = 1f;
+    [Tooltip("Segundos de pausa después de un ataque antes de poder atacar otra vez.")]
+    public float pausaEntreAtaques = 1.5f;
+    [Tooltip("Se ejecuta cuando el golpe alcanza al jugador. Aquí enlazarás la muerte / reinicio más adelante.")]
+    public UnityEvent alAtacarJugador;
+
+    [Header("Animación de caminar")]
+    [Tooltip("Nombre EXACTO del estado de caminar en el Animator (ej. WALKING). Con 'Permitir Idle' desactivado, " +
+             "al terminar un ataque o abrir una puerta vuelve directamente a este estado, sin pasar por idle.")]
+    public string estadoCaminar = "WALKING";
+
     [Header("Esperas (idle)")]
+    [Tooltip("Desactivado: el monstruo NUNCA se queda parado en idle; después de cada destino o ataque sigue andando.")]
+    public bool permitirIdle = false;
     public float esperaMin = 2f;
     public float esperaMax = 6f;
 
@@ -161,6 +209,22 @@ public class Deambular : MonoBehaviour
     readonly List<Celda> candidatos = new List<Celda>();
     readonly List<float> pesos = new List<float>();
 
+    // Ruido.
+    FpsController controlJugador;
+    CharacterController cuerpoJugador;
+    Vector3 posJugadorPrevia;
+    float velocidadJugador;
+    float proximoOido;
+    bool investigando;      // va hacia un ruido que ha oído
+    Vector3 puntoRuido;
+
+    // Ataque.
+    bool atacando;
+    bool golpeDado;
+    float tiempoAtaqueRestante;
+    float tiempoDesdeAtaque;
+    float proximoAtaque;
+
     // Puertas.
     bool abriendoPuerta;
     float tiempoPuerta;
@@ -201,9 +265,38 @@ public class Deambular : MonoBehaviour
                              "Colócalo sobre una zona azul del bake.", this);
         }
 
+        BuscarJugador();
+        PonerAnimacionCaminando(true);
+        VolverACaminar();
+
         PrepararCeldas();
         SortearDestinosSeguidos();
         ElegirNuevoDestino();
+    }
+
+    void BuscarJugador()
+    {
+        // No se usa la etiqueta "Player": el monstruo también la lleva.
+        if (jugador == null)
+        {
+            controlJugador = FindFirstObjectByType<FpsController>();
+            if (controlJugador != null) jugador = controlJugador.transform;
+        }
+        else
+        {
+            controlJugador = jugador.GetComponentInParent<FpsController>();
+        }
+
+        if (jugador != null)
+        {
+            cuerpoJugador = jugador.GetComponent<CharacterController>();
+            posJugadorPrevia = jugador.position;
+        }
+        else if (detectarRuido)
+        {
+            Debug.LogWarning("Deambular: no encuentro al jugador (FpsController). " +
+                             "Arrástralo al campo 'Jugador' para que el monstruo pueda oírlo.", this);
+        }
     }
 
     void Update()
@@ -211,10 +304,46 @@ public class Deambular : MonoBehaviour
         if (calibrando || !agente.isOnNavMesh) return;
 
         // Permite cambiar la velocidad en el Inspector mientras juegas.
-        agente.speed = velocidadCaminar;
+        agente.speed = velocidadCaminar * (investigando ? multiplicadorVelocidadAlerta : 1f);
 
         ActualizarVelocidadAnimacion();
         RegistrarVisita();
+        MedirVelocidadJugador();
+
+        // Ataque: tiene prioridad sobre todo lo demás.
+        if (atacando)
+        {
+            tiempoAtaqueRestante -= Time.deltaTime;
+            tiempoDesdeAtaque += Time.deltaTime;
+            MirarAlJugador();
+
+            if (!golpeDado && tiempoDesdeAtaque >= retrasoGolpe)
+            {
+                golpeDado = true;
+                alAtacarJugador.Invoke();
+            }
+
+            if (tiempoAtaqueRestante <= 0f)
+            {
+                // Si sigues a su alcance, repite el ataque al momento, sin andar ni pausa.
+                if (JugadorAlAlcance(1.3f, true))
+                {
+                    EmpezarAtaque(true);
+                    return;
+                }
+
+                atacando = false;
+                VolverACaminar();
+                Esperar();
+            }
+            return;
+        }
+
+        if (atacarAlTocar && JugadorAlAlcance())
+        {
+            EmpezarAtaque();
+            return;
+        }
 
         // Mientras abre una puerta se queda parado y en idle.
         if (abriendoPuerta)
@@ -237,11 +366,14 @@ public class Deambular : MonoBehaviour
                 abriendoPuerta = false;
                 agente.isStopped = false;
                 PonerAnimacionCaminando(true);
+                VolverACaminar();
             }
             return;
         }
 
         if (!esperando && abrirPuertas && DetectarPuertaCerrada()) return;
+
+        if (detectarRuido) EscucharJugador();
 
         if (esperando)
         {
@@ -270,6 +402,9 @@ public class Deambular : MonoBehaviour
 
         if (llego || atascado)
         {
+            // Llegó al sitio del ruido y el jugador está justo delante: va a por él en vez de quedarse en idle.
+            if (investigando && !atascado && AcercarseAlJugadorCercano()) return;
+
             if (destinosRestantes > 0)
             {
                 // Sigue caminando hacia otro destino sin pasar por idle.
@@ -361,7 +496,7 @@ public class Deambular : MonoBehaviour
 
         animator.applyRootMotion = false;
         animator.speed = 1f;
-        PonerAnimacionCaminando(true);
+        animator.SetBool(parametroCaminando, true);
 
         // Dejamos pasar la transición Idle -> Walking.
         for (float t = 0f; t < 0.6f; t += dt) animator.Update(dt);
@@ -397,7 +532,7 @@ public class Deambular : MonoBehaviour
 
         // Dejamos el Animator como estaba: en el estado inicial (idle).
         animator.applyRootMotion = rootPrevio;
-        PonerAnimacionCaminando(false);
+        animator.SetBool(parametroCaminando, false);
         animator.Rebind();
         animator.Update(0f);
         animator.speed = velAnimPrevia;
@@ -483,7 +618,7 @@ public class Deambular : MonoBehaviour
 
         float objetivo = 1f; // en idle, la animación va a su velocidad normal
 
-        if (!esperando && !abriendoPuerta && velocidadReferenciaAnimacion > 0.01f)
+        if (!esperando && !abriendoPuerta && !atacando && velocidadReferenciaAnimacion > 0.01f)
         {
             float velocidadReal = agente.velocity.magnitude;
             objetivo = Mathf.Clamp(velocidadReal / velocidadReferenciaAnimacion, animacionMin, animacionMax);
@@ -738,9 +873,162 @@ public class Deambular : MonoBehaviour
         while (destinosRecientes.Count > memoriaDestinos) destinosRecientes.RemoveAt(0);
     }
 
-    void IrA(Vector3 destino)
+    // ---------------------------------------------------------------------
+    // Oído
+    // ---------------------------------------------------------------------
+
+    // Velocidad horizontal real del jugador (suavizada). Ignora teletransportes (cargar partida).
+    void MedirVelocidadJugador()
     {
-        RecordarDestino(destino);
+        if (jugador == null || Time.deltaTime <= 0f) return;
+
+        Vector3 delta = jugador.position - posJugadorPrevia;
+        delta.y = 0f;
+        posJugadorPrevia = jugador.position;
+
+        float v = delta.magnitude / Time.deltaTime;
+        if (v > 30f) v = 0f;
+        velocidadJugador = Mathf.Lerp(velocidadJugador, v, 15f * Time.deltaTime);
+    }
+
+    bool JugadorAgachado()
+    {
+        if (cuerpoJugador == null || controlJugador == null) return false;
+        return cuerpoJugador.height < (controlJugador.standingHeight + controlJugador.crouchHeight) * 0.5f;
+    }
+
+    // Radio de ruido del jugador ahora mismo: 0 si está parado o agachado.
+    float RadioRuidoJugador()
+    {
+        if (velocidadJugador < velocidadMinimaRuido) return 0f;
+        if (JugadorAgachado()) return 0f;
+
+        bool corriendo = controlJugador != null
+            && velocidadJugador >= (controlJugador.walkSpeed + controlJugador.runSpeed) * 0.5f;
+        return corriendo ? radioRuidoCorrer : radioRuidoCaminar;
+    }
+
+    void EscucharJugador()
+    {
+        if (jugador == null || Time.time < proximoOido) return;
+        proximoOido = Time.time + Mathf.Max(0.05f, intervaloOido);
+
+        float radio = RadioRuidoJugador();
+        if (radio <= 0f) return;
+
+        Vector3 d = jugador.position - transform.position;
+        if (Mathf.Abs(d.y) > alturaMaximaOido) return;
+        d.y = 0f;
+        if (d.magnitude > radio) return;
+
+        if (!NavMesh.SamplePosition(jugador.position, out NavMeshHit hit, 2f, NavMesh.AllAreas)) return;
+
+        // El sonido tiene que poder llegar andando, no solo en línea recta a través de las paredes.
+        if (!ruidoAtraviesaParedes && !CaminoHastaRuidoCorto(hit.position, radio * toleranciaCaminoRuido)) return;
+
+        OirRuido(hit.position);
+    }
+
+    bool CaminoHastaRuidoCorto(Vector3 punto, float maximo)
+    {
+        if (caminoTemporal == null) caminoTemporal = new NavMeshPath();
+        if (!agente.CalculatePath(punto, caminoTemporal)
+            || caminoTemporal.status != NavMeshPathStatus.PathComplete) return false;
+
+        float largo = 0f;
+        Vector3[] c = caminoTemporal.corners;
+        for (int i = 1; i < c.Length; i++) largo += Vector3.Distance(c[i - 1], c[i]);
+        return largo <= maximo;
+    }
+
+    void OirRuido(Vector3 punto)
+    {
+        // Si ya va hacia un sitio casi igual, no recalcula el camino en cada comprobación.
+        if (investigando && !esperando && Vector3.Distance(punto, puntoRuido) < 1f) return;
+
+        if (depurar) Debug.Log("Deambular: oye al jugador en " + punto + ".", this);
+
+        investigando = true;
+        puntoRuido = punto;
+        destinosRestantes = 0;
+        IrA(punto, false);
+    }
+
+    // ---------------------------------------------------------------------
+    // Ataque
+    // ---------------------------------------------------------------------
+
+    bool JugadorAlAlcance(float margen = 1f, bool ignorarPausa = false)
+    {
+        if (jugador == null || (!ignorarPausa && Time.time < proximoAtaque)) return false;
+        Vector3 d = jugador.position - transform.position;
+        if (Mathf.Abs(d.y) > 1.5f) return false;
+        d.y = 0f;
+        return d.magnitude <= distanciaAtaque * margen;
+    }
+
+    // Si el jugador está muy cerca (aunque no lo toque aún), se acerca hasta tocarlo. Devuelve true si lo hace.
+    bool AcercarseAlJugadorCercano()
+    {
+        if (!atacarAlTocar || jugador == null) return false;
+
+        Vector3 d = jugador.position - transform.position;
+        if (Mathf.Abs(d.y) > 1.5f) return false;
+        d.y = 0f;
+        if (d.magnitude > distanciaAtaque * 2f) return false;
+
+        if (!NavMesh.SamplePosition(jugador.position, out NavMeshHit hit, 2f, NavMesh.AllAreas)) return false;
+
+        IrA(hit.position, false);
+        return true;
+    }
+
+    void EmpezarAtaque(bool repetir = false)
+    {
+        if (depurar) Debug.Log("Deambular: ataca al jugador.", this);
+
+        // Cancela cualquier otra cosa que estuviera haciendo.
+        investigando = false;
+        abriendoPuerta = false;
+        puertaNormalPendiente = null;
+        puertaPivotePendiente = null;
+
+        atacando = true;
+        golpeDado = false;
+        tiempoAtaqueRestante = tiempoAtaque;
+        tiempoDesdeAtaque = 0f;
+        proximoAtaque = Time.time + tiempoAtaque + pausaEntreAtaques;
+
+        agente.isStopped = true;
+        agente.ResetPath();
+        PonerAnimacionCaminando(false);
+
+        if (animator != null && !string.IsNullOrEmpty(estadoAtaque))
+        {
+            int hash = Animator.StringToHash(estadoAtaque);
+            if (animator.HasState(0, hash))
+            {
+                if (repetir) animator.Play(hash, 0, 0f); // reinicia el ataque desde el principio
+                else animator.CrossFade(hash, 0.1f, 0);
+            }
+            else Debug.LogWarning("Deambular: el Animator no tiene un estado llamado '" + estadoAtaque +
+                                  "' en la capa 0.", this);
+        }
+    }
+
+    void MirarAlJugador()
+    {
+        if (jugador == null) return;
+        Vector3 d = jugador.position - transform.position;
+        d.y = 0f;
+        if (d.sqrMagnitude < 0.01f) return;
+        transform.rotation = Quaternion.RotateTowards(transform.rotation,
+            Quaternion.LookRotation(d), 360f * Time.deltaTime);
+    }
+
+    void IrA(Vector3 destino, bool recordar = true)
+    {
+        if (recordar) RecordarDestino(destino);
         agente.isStopped = false;
         agente.SetDestination(destino);
 
@@ -756,8 +1044,21 @@ public class Deambular : MonoBehaviour
         destinosRestantes = rng.Next(min, max + 1) - 1; // el actual ya cuenta como uno
     }
 
+    bool reintentandoSinIdle;
+
     void Esperar()
     {
+        investigando = false;
+
+        // Sin idle: en vez de parar a descansar, elige otro destino y sigue andando.
+        if (!permitirIdle && !reintentandoSinIdle)
+        {
+            reintentandoSinIdle = true;
+            ElegirNuevoDestino();
+            reintentandoSinIdle = false;
+            return; // si no encontró destino, ElegirNuevoDestino ya llamó a Esperar y se paró (caso raro)
+        }
+
         agente.isStopped = true;
         agente.ResetPath();
 
@@ -836,8 +1137,17 @@ public class Deambular : MonoBehaviour
         }
     }
 
+    void VolverACaminar()
+    {
+        if (permitirIdle || animator == null || string.IsNullOrEmpty(estadoCaminar)) return;
+        int hash = Animator.StringToHash(estadoCaminar);
+        if (animator.HasState(0, hash)) animator.CrossFade(hash, 0.15f, 0);
+        else Debug.LogWarning("Deambular: el Animator no tiene un estado llamado '" + estadoCaminar + "'.", this);
+    }
+
     void PonerAnimacionCaminando(bool caminando)
     {
+        if (!permitirIdle) caminando = true; // sin idle: el parámetro nunca pasa a false
         if (animator != null && !string.IsNullOrEmpty(parametroCaminando))
         {
             animator.SetBool(parametroCaminando, caminando);
@@ -852,6 +1162,15 @@ public class Deambular : MonoBehaviour
             Vector3 c = centro != null ? centro.position : (Application.isPlaying ? puntoBase : transform.position);
             Gizmos.color = new Color(1f, 0.3f, 0.3f, 0.6f);
             Gizmos.DrawWireSphere(c, radio);
+        }
+
+        // Radios de oído: amarillo = caminando, rojo = corriendo.
+        if (detectarRuido)
+        {
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireSphere(transform.position, radioRuidoCaminar);
+            Gizmos.color = Color.red;
+            Gizmos.DrawWireSphere(transform.position, radioRuidoCorrer);
         }
 
         // Celdas: más rojas = más visitadas, más verdes = menos visitadas.
