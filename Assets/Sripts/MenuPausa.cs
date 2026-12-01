@@ -26,6 +26,7 @@ public class MenuPausa : MonoBehaviour
 
     public GameObject panelPausa;
     public GameObject panelInventario;
+    public GameObject panelOpciones;
 
     [Tooltip("Nombre exacto de la escena del menú principal (debe estar en Build Profiles / Build Settings).")]
     public string escenaMenu = "MenuPrincipal";
@@ -81,6 +82,7 @@ public class MenuPausa : MonoBehaviour
     {
         panelPausa.SetActive(false);
         panelInventario.SetActive(false);
+        if (panelOpciones != null) panelOpciones.SetActive(false);
         if (avisoGuardado != null) avisoGuardado.SetActive(false);
         if (panelConfirmarSalir != null) panelConfirmarSalir.SetActive(false);
 
@@ -111,6 +113,10 @@ public class MenuPausa : MonoBehaviour
             if (panelConfirmarSalir != null && panelConfirmarSalir.activeSelf)
             {
                 CancelarSalir();
+            }
+            else if (panelOpciones != null && panelOpciones.activeInHierarchy)
+            {
+                CerrarOpciones();
             }
             else if (juegoPausado)
             {
@@ -151,9 +157,23 @@ public class MenuPausa : MonoBehaviour
         MostrarCursor(true);
     }
 
+    public void AbrirOpciones()
+    {
+        if (panelOpciones == null) return;
+        panelPausa.SetActive(false);
+        panelOpciones.SetActive(true);
+    }
+
+    public void CerrarOpciones()
+    {
+        if (panelOpciones != null) panelOpciones.SetActive(false);
+        panelPausa.SetActive(true);
+    }
+
     public void Continuar()
     {
         panelPausa.SetActive(false);
+        if (panelOpciones != null) panelOpciones.SetActive(false);
         if (panelConfirmarSalir != null) panelConfirmarSalir.SetActive(false);
 
         juegoPausado = false;
