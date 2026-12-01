@@ -13,6 +13,16 @@ using UnityEngine.Events;
 [RequireComponent(typeof(NavMeshAgent))]
 public class Deambular : MonoBehaviour
 {
+    // Estados de solo lectura para el sistema de sonido.
+    public bool EstaPersiguiendo => persiguiendo;
+    public bool EstaSospechando => sospechando;
+    public bool EstaEnAlerta => investigando || buscando || sospechando;
+    public bool EstaAtacando => atacando;
+    public bool EstaCaminando => agente != null && agente.isActiveAndEnabled
+        && agente.isOnNavMesh && !agente.isStopped
+        && agente.velocity.sqrMagnitude > 0.01f;
+    public bool EstaCalibrando => calibrando;
+
     [Header("Zona de deambulación")]
     [Tooltip("Radio alrededor del centro. Solo se usa si 'Usar Todo El Nav Mesh' está desactivado.")]
     public float radio = 20f;
@@ -142,6 +152,9 @@ public class Deambular : MonoBehaviour
     public float tiempoAtaque = 3f;
     [Tooltip("Segundos desde que empieza la animación hasta que el golpe da al jugador.")]
     public float retrasoGolpe = 1f;
+    [Tooltip("Tiempo desde el inicio del ataque normal hasta el segundo golpe.")]
+    public float retrasoSegundoGolpe = 2.2f;
+    public SonidosMonstruo sonidosMonstruo;
     [Tooltip("Segundos de pausa después de un ataque antes de poder atacar otra vez.")]
     public float pausaEntreAtaques = 1.5f;
     [Header("Ataque alternativo")]
@@ -258,6 +271,9 @@ public class Deambular : MonoBehaviour
     // Ataque.
     bool atacando;
     bool golpeDado;
+    bool segundoGolpeDado;
+    bool ataqueCriticoActual;
+    float retrasoSegundoGolpeActual;
     float tiempoAtaqueRestante;
     float tiempoDesdeAtaque;
     float proximoAtaque;
@@ -274,6 +290,7 @@ public class Deambular : MonoBehaviour
     {
         rng = new System.Random(System.Guid.NewGuid().GetHashCode());
         agente = GetComponent<NavMeshAgent>();
+        if (sonidosMonstruo == null) sonidosMonstruo = GetComponentInChildren<SonidosMonstruo>();
         if (animator == null) animator = GetComponentInChildren<Animator>();
     }
 
@@ -368,7 +385,12 @@ public class Deambular : MonoBehaviour
             if (!golpeDado && tiempoDesdeAtaque >= retrasoGolpeActual)
             {
                 golpeDado = true;
-                if (JugadorAlAlcance(1f, true) && JugadorFrenteAlAtaque()) alAtacarJugador?.Invoke();
+                ComprobarImpacto();
+            }
+            if (!ataqueCriticoActual && !segundoGolpeDado && tiempoDesdeAtaque >= retrasoSegundoGolpeActual)
+            {
+                segundoGolpeDado = true;
+                ComprobarImpacto();
             }
 
             if (tiempoAtaqueRestante <= 0f)
@@ -1183,12 +1205,15 @@ public class Deambular : MonoBehaviour
 
         atacando = true;
         golpeDado = false;
+        segundoGolpeDado = false;
         bool alternativo = animator != null && !string.IsNullOrEmpty(estadoAtaqueAlternativo)
             && animator.HasState(0, Animator.StringToHash(estadoAtaqueAlternativo))
             && rng.NextDouble() < probabilidadAtaqueAlternativo;
+        ataqueCriticoActual = alternativo;
         string estadoElegido = alternativo ? estadoAtaqueAlternativo : estadoAtaque;
         float duracion = Mathf.Max(0.1f, alternativo ? tiempoAtaqueAlternativo : tiempoAtaque);
         retrasoGolpeActual = Mathf.Clamp(alternativo ? retrasoGolpeAlternativo : retrasoGolpe, 0f, duracion);
+        retrasoSegundoGolpeActual = Mathf.Clamp(retrasoSegundoGolpe, retrasoGolpeActual, duracion);
         tiempoAtaqueRestante = duracion;
         tiempoDesdeAtaque = 0f;
         proximoAtaque = Time.time + duracion + pausaEntreAtaques;
@@ -1208,6 +1233,13 @@ public class Deambular : MonoBehaviour
             else Debug.LogWarning("Deambular: el Animator no tiene un estado llamado '" + estadoElegido +
                                   "' en la capa 0.", this);
         }
+    }
+
+    void ComprobarImpacto()
+    {
+        if (!JugadorAlAlcance(1f, true) || !JugadorFrenteAlAtaque()) return;
+        if (sonidosMonstruo != null) sonidosMonstruo.ReproducirImpacto(ataqueCriticoActual);
+        alAtacarJugador?.Invoke();
     }
 
     void MirarAlJugador()

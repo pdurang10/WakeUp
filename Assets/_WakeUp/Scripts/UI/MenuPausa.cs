@@ -87,6 +87,7 @@ public class MenuPausa : MonoBehaviour
         if (panelConfirmarSalir != null) panelConfirmarSalir.SetActive(false);
 
         Time.timeScale = 1f;
+        AudioListener.pause = false;
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -153,6 +154,7 @@ public class MenuPausa : MonoBehaviour
 
         juegoPausado = true;
         Time.timeScale = 0f;
+        AudioListener.pause = true;
 
         MostrarCursor(true);
     }
@@ -178,6 +180,7 @@ public class MenuPausa : MonoBehaviour
 
         juegoPausado = false;
         Time.timeScale = 1f;
+        AudioListener.pause = false;
 
         MostrarCursor(false);
     }
@@ -202,6 +205,7 @@ public class MenuPausa : MonoBehaviour
     {
         // La pausa deja el tiempo parado y el cursor bloqueado: se devuelven a la normalidad.
         Time.timeScale = 1f;
+        AudioListener.pause = false;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
@@ -214,6 +218,7 @@ public class MenuPausa : MonoBehaviour
 
         inventarioAbierto = true;
         Time.timeScale = 0f;
+        AudioListener.pause = true;
 
         MostrarCursor(true);
     }
@@ -224,6 +229,7 @@ public class MenuPausa : MonoBehaviour
 
         inventarioAbierto = false;
         Time.timeScale = 1f;
+        AudioListener.pause = false;
 
         MostrarCursor(false);
     }
@@ -356,6 +362,7 @@ public class MenuPausa : MonoBehaviour
 
         PlayerPrefs.SetInt(ClaveCargar, 1);
         Time.timeScale = 1f;
+        AudioListener.pause = true;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
