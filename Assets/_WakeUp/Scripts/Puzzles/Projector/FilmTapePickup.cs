@@ -8,17 +8,24 @@ public class FilmTapePickup : MonoBehaviour
 
     bool showing;
 
+    
     void Update()
     {
         var cam = Camera.main;
         if (cam == null || tape == null) return;
 
-        bool near = Vector3.Distance(cam.transform.position, transform.position) <= interactDistance;
+        bool lookingAtThis = Physics.Raycast(
+            cam.transform.position,
+            cam.transform.forward,
+            out RaycastHit hit,
+            interactDistance
+        ) && hit.collider.GetComponentInParent<FilmTapePickup>() == this;
 
-        if (near)
+        if (lookingAtThis)
         {
             InteractionPrompt.Show(this, $"E: Coger \"{tape.tapeName}\"");
             showing = true;
+
             if (GameInput.Interact())
             {
                 TapeInventory.Add(tape);
@@ -32,6 +39,7 @@ public class FilmTapePickup : MonoBehaviour
             showing = false;
         }
     }
+
 
     void OnDisable() { InteractionPrompt.Hide(this); }
 }

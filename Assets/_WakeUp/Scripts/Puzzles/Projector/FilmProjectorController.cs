@@ -106,12 +106,14 @@ public class FilmProjectorController : MonoBehaviour
         var cam = Camera.main;
         if (cam == null) return;
 
-        bool near = Vector3.Distance(
+        bool lookingAtThis = Physics.Raycast(
             cam.transform.position,
-            transform.position
-        ) <= interactDistance;
+            cam.transform.forward,
+            out RaycastHit hit,
+            interactDistance
+        ) && hit.collider.GetComponentInParent<FilmProjectorController>() == this;
 
-        if (!near)
+        if (!lookingAtThis)
         {
             if (promptShown)
             {

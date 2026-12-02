@@ -40,6 +40,13 @@ public class FpsController : MonoBehaviour
     private float verticalVelocity;
     private float pitch;
     private float cameraY;
+    
+    public bool IsSitting { get; private set; }
+
+    public void SetSitting(bool sitting)
+    {
+        IsSitting = sitting;
+    }
 
     private void Awake() //Aquí asignas las teclas que vayas a usar para moverte
     {
@@ -106,8 +113,11 @@ public class FpsController : MonoBehaviour
             SetCursor(true);
 
         Look();
-        MovePlayer();
-        CrouchPlayer();
+        if (!IsSitting)
+        {
+            MovePlayer();
+            CrouchPlayer();
+        }
     }
 
     //Para cambiar la sensibilidad en mitad de la partida (por ejemplo, desde un slider del menú de pausa)
