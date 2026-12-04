@@ -79,11 +79,11 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
     [Header("Lamparas colgantes del techo")]
     public bool buildLights = true;
     public GameObject lightPrefab;
-    [Min(0.5f)] public float lightSpacing = 9f;
+    [Min(0.5f)] public float lightSpacing = 3.2f;
     [Tooltip("Longitud de la cadena desde el techo hasta la bombilla.")]
     [Min(0f)] public float lightHeight = 0.9f;
-    [Min(0f)] public float lightIntensity = 2.6f;
-    [Min(0.1f)] public float lightRange = 9f;
+    [Min(0f)] public float lightIntensity = 0.48f;
+    [Min(0.1f)] public float lightRange = 5.2f;
     public Color lightColor = new Color(1f, 0.74f, 0.42f);
     public LightShadows lightShadows = LightShadows.None;
 
@@ -107,6 +107,25 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
     public Texture2D[] portraitTextures;
     [Tooltip("OPCIONAL: pinturas que aparecen tras el cambio al mirar atras. Si estan vacias se usa el rostro deformado procedural.")]
     public Texture2D[] portraitRevealTextures;
+    [Tooltip("Carga automaticamente los retratos antiguos incluidos en Resources/HauntedPortraits si las listas anteriores estan vacias.")]
+    public bool useBundledAntiquePortraits = true;
+
+    private void LoadBundledAntiquePortraits()
+    {
+        if (!useBundledAntiquePortraits) return;
+
+        if (portraitTextures == null || portraitTextures.Length == 0)
+            portraitTextures = Resources.LoadAll<Texture2D>("HauntedPortraits/Normal");
+
+        if (portraitRevealTextures == null || portraitRevealTextures.Length == 0)
+            portraitRevealTextures = Resources.LoadAll<Texture2D>("HauntedPortraits/Horror");
+
+        if (portraitTextures == null || portraitTextures.Length == 0 ||
+            portraitRevealTextures == null || portraitRevealTextures.Length == 0)
+        {
+            Debug.LogWarning("[Orfanato] No se encontraron los retratos incluidos. Comprueba Assets/Resources/HauntedPortraits/Normal y /Horror.");
+        }
+    }
     [Tooltip("Ojos por defecto para TUS texturas: x = separacion desde el centro (fraccion del ancho, 0-0.5), y = altura (0 abajo, 1 arriba), z = diametro del ojo en metros.")]
     public Vector3 customPortraitEyes = new Vector3(0.07f, 0.60f, 0.085f);
     [Tooltip("OPCIONAL: ojos de CADA pintura de Portrait Textures, en el mismo orden (x, y, diametro). Si un elemento queda en (0,0,0) se usa Custom Portrait Eyes. La ventana Orfanato > Cuadro desde imagen te da estos valores.")]
@@ -122,30 +141,58 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
     [Header("Apliques de pared con pantalla")]
     public bool buildWallSconces = true;
     public GameObject wallSconcePrefab;
-    [Min(0.5f)] public float wallSconceSpacing = 6f;
+    [Min(0.5f)] public float wallSconceSpacing = 3.8f;
     [Min(0.1f)] public float sconceHeight = 2.1f;
     [Min(0f)] public float sconceOffset = 0.01f;
     public bool sconcesBothSides = true;
-    [Min(0f)] public float sconceIntensity = 1.7f;
-    [Min(0.1f)] public float sconceRange = 6.5f;
+    [Min(0f)] public float sconceIntensity = 0.62f;
+    [Min(0.1f)] public float sconceRange = 4.2f;
     public Color sconceColor = new Color(1f, 0.68f, 0.38f);
     public LightShadows sconceShadows = LightShadows.None;
+
+    [Header("Terror - oscuridad y parpadeo")]
+    [Tooltip("Multiplica la intensidad de lamparas y apliques. Mas bajo = mas oscuro.")]
+    [Range(0.05f, 4f)] public float corridorLightLevel = 2.2f;
+    [Range(0.3f, 1.5f)] public float lightRangeScale = 0.8f;
+    [Range(0f, 1f)] public float fillLightLevel = 0.35f;
+    [Tooltip("Brillo propio de paredes, techo y paneles (antes aclaraba todo).")]
+    [Range(0f, 3f)] public float surfaceGlowLevel = 1.2f;
+    [Tooltip("Probabilidad por segundo de una rafaga de parpadeo rapido (encendido/apagado).")]
+    [Min(0f)] public float lightBurstChance = 0.3f;
+    [Tooltip("Si esta activo, cada vez que se genera el pasillo se aplica el preset oscuro y tetrico por encima de los valores del inspector (asi no pueden quedar valores antiguos guardados). DESMARCALO para ajustar los valores a mano.")]
+    public bool forceDarkPresetOnBuild = true;
+    [Tooltip("Oscurece el color de paredes, suelo, techo, madera y alfombra del pasillo. Es lo que lo hace oscuro aunque la escena tenga luz ambiente (que este script no toca).")]
+    [Range(0.1f, 1f)] public float surfaceBrightness = 0.75f;
+    [Tooltip("Proporcion de lamparas/apliques APAGADOS (solo sueltan alguna chispa).")]
+    [Range(0f, 1f)] public float deadLampFraction = 0.15f;
+
+    [Header("Terror - diseno tetrico del pasillo")]
+    [Tooltip("Deterioro de las paredes: papel desprendido con ladrillo al aire, moho, humedad y grietas.")]
+    [Range(0f, 1f)] public float wallDecay = 0.75f;
+    [Tooltip("Fuerza del relieve (mapa de normales) de las paredes.")]
+    [Range(1f, 15f)] public float wallReliefStrength = 9f;
+    [Tooltip("Vigas de madera oscura cruzando el techo.")]
+    public bool buildCeilingBeams = true;
+    [Min(1.5f)] public float ceilingBeamSpacing = 3.9f;
+    [Tooltip("Tiras de papel pintado despegadas que cuelgan de las paredes.")]
+    public bool buildPeelingStrips = true;
+    [Min(1f)] public float peelingStripSpacing = 4.2f;
 
     [Header("Terror - ambiente y luz")]
     public bool enableHorrorEffects = true;
     [Tooltip("Crea luces puntuales reales en las lamparas y apliques del pasillo. Solo se crean/animan las luces que genera este script: las luces y el ambiente del orfanato no se tocan. Si lo desactivas, solo brilla la emision de las pantallas.")]
     public bool createRealLights = true;
     [Tooltip("Proporcion de lamparas/apliques que se quedan ENCENDIDOS FIJOS (0 = todos parpadean, 1 = ninguno parpadea). El resto parpadea constantemente.")]
-    [Range(0f, 1f)] public float steadyLightFraction = 0.25f;
+    [Range(0f, 1f)] public float steadyLightFraction = 0.1f;
     [Tooltip("Parametro antiguo conservado por compatibilidad. No se usa.")]
     [Range(0.05f, 1f)] public float horrorLightMultiplier = 0.22f;
     [Tooltip("Velocidad del parpadeo de las luces que parpadean (constante, durante todo el juego).")]
     [Min(0.1f)] public float lightFlickerSpeed = 4f;
     [Tooltip("Intensidad del parpadeo: 0 = sin parpadeo, 1 = llega casi a apagarse.")]
-    [Range(0f, 1f)] public float lightFlickerDepth = 0.9f;
+    [Range(0f, 1f)] public float lightFlickerDepth = 0.78f;
     [Tooltip("Probabilidad por segundo (por luz) de un apagon breve aleatorio.")]
-    [Min(0f)] public float lightOutageChance = 0.3f;
-    [Min(0.05f)] public float lightOutageDuration = 0.12f;
+    [Min(0f)] public float lightOutageChance = 0.12f;
+    [Min(0.05f)] public float lightOutageDuration = 0.35f;
     [Tooltip("Parametro antiguo conservado por compatibilidad. YA NO SE USA: el script no modifica la niebla ni el ambiente de la escena.")]
     public bool applyAtmosphere = false;
     public Color ambientColor = new Color(0.04f, 0.032f, 0.026f);
@@ -194,9 +241,12 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
     [Min(0.01f)] public float bloodTextSize = 0.3f;
     public Color bloodColor = new Color(0.32f, 0.008f, 0.012f);
     [Tooltip("Distancia a la que empieza a dibujarse el mensaje cuando el jugador pasa cerca.")]
-    [Min(0.5f)] public float textTriggerDistance = 2.8f;
+    [Min(0.5f)] public float textTriggerDistance = 4.2f;
     [Tooltip("Caracteres por segundo del efecto de escritura.")]
-    [Min(1f)] public float textRevealCharsPerSecond = 13f;
+    [Min(1f)] public float textRevealCharsPerSecond = 8f;
+    [Range(0.1f, 0.95f)] public float textTriggerLookDot = 0.45f;
+    [Tooltip("Opcional: fuente propia (ej. una manuscrita) para los mensajes.")]
+    public Font bloodFont;
     [TextArea(2, 5)]
     public string[] bloodMessages = new string[]
     {
@@ -231,6 +281,8 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
     [Header("Calidad de curva")]
     [Tooltip("Muestreo maximo de la curva. Valores menores producen curvas mas suaves y mallas mas densas.")]
     [Min(0.1f)] public float meshSampleSpacing = 0.35f;
+    [Tooltip("Divide las mallas largas en trozos (m) para que cada luz afecte a su tramo. 0 = una sola malla.")]
+    [Min(0f)] public float meshChunkSize = 5f;
 
     private const string RootName = "Path_Generated";
 
@@ -271,29 +323,29 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         buildCeilingMedallions = true;
         baseboardHeight = 0.22f;
         baseboardDepth = 0.07f;
-        lightSpacing = 9f;
+        lightSpacing = 3.2f;
         lightHeight = 0.9f;
-        lightIntensity = 2.6f;
-        lightRange = 9f;
+        lightIntensity = 0.48f;
+        lightRange = 5.2f;
         lightColor = new Color(1f, 0.74f, 0.42f);
         decorationSpacing = 6f;
         decorationHeight = 1.85f;
         generatedPortraitSize = new Vector2(1.0f, 1.3f);
         frameWidth = 0.15f;
-        wallSconceSpacing = 6f;
+        wallSconceSpacing = 3.8f;
         sconceHeight = 2.1f;
         sconceOffset = 0.01f;
-        sconceIntensity = 1.7f;
-        sconceRange = 6.5f;
+        sconceIntensity = 0.62f;
+        sconceRange = 4.2f;
         sconceColor = new Color(1f, 0.68f, 0.38f);
         lightFlickerSpeed = 4f;
-        lightFlickerDepth = 0.9f;
-        lightOutageChance = 0.3f;
-        lightOutageDuration = 0.12f;
+        lightFlickerDepth = 0.78f;
+        lightOutageChance = 0.12f;
+        lightOutageDuration = 0.35f;
         portraitSwayAngle = 1.2f;
         portraitSwaySpeed = 0.8f;
         createRealLights = true;
-        steadyLightFraction = 0.25f;
+        steadyLightFraction = 0.1f;
         eyeColor = new Color(0.62f, 0.58f, 0.46f);
         buildDust = true;
         buildWallSplatters = true;
@@ -301,9 +353,54 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         buildFurniture = true;
     }
 
+    [ContextMenu("Aplicar preset: pasillo oscuro y tetrico")]
+    public void ApplyDarkHorrorPreset()
+    {
+        // Materiales procedurales (damasco sucio, tablas, paneles): sin esto se usan los materiales lisos asignados.
+        useProceduralMaterials = true;
+        useNormalMaps = true;
+        if (proceduralTextureSize < 512) proceduralTextureSize = 512;
+        wallColor = new Color(0.50f, 0.44f, 0.32f);
+        floorColor = new Color(0.20f, 0.125f, 0.07f);
+        roofColor = new Color(0.34f, 0.29f, 0.23f);
+        wainscotingColor = new Color(0.14f, 0.075f, 0.04f);
+        carpetColor = new Color(0.22f, 0.085f, 0.07f);
+        buildWoodWainscoting = true;
+        buildCarpetRunner = true;
+        buildCornice = true;
+        buildCeilingMedallions = true;
+        surfaceBrightness = 0.75f;
+        surfaceGlowLevel = 1.2f;
+        corridorLightLevel = 2.0f;
+        lightRangeScale = 1f;
+        fillLightLevel = 0.6f;
+        steadyLightFraction = 0.1f;
+        deadLampFraction = 0.3f;
+        lightFlickerDepth = 0.85f;
+        lightBurstChance = 0.3f;
+        lightSpacing = 4.5f;
+        wallSconceSpacing = 7f;
+        sconceIntensity = 0.3f;
+        sconceRange = 3.5f;
+        wallDecay = 0.75f;
+        wallReliefStrength = 9f;
+        buildCeilingBeams = true;
+        buildPeelingStrips = true;
+        buildCobwebs = true;
+        cobwebSpacing = 4f;
+        buildWallSplatters = true;
+        wallSplatterSpacing = 3.5f;
+        buildFloorStains = true;
+        floorStainSpacing = 4f;
+        buildPapers = true;
+        paperSpacing = 2f;
+        bloodMessageSpacing = 6f;
+    }
+
     private void Reset()
     {
         ApplyReferencePreset();
+        ApplyDarkHorrorPreset();
     }
 
     // ------------------------------------------------------------------ estado
@@ -315,6 +412,8 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         public bool steady;
         public float baseIntensity;
         public float blackoutUntil;
+        public float burstUntil;
+        public bool dead;
         public float seed;
         public Material emissive;
         public Color emissiveBase;
@@ -356,7 +455,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
     private Shader litShader;
     private Material generatedBloodTextMaterial, bloodSolidMaterial;
     private Material eyeMaterial, irisMaterial, pupilMaterial, demonEyeMaterial, demonPupilMaterial, socketMaterial;
-    private Material darkMetalMaterial, webMaterial, woodMaterial, bronzeMaterial;
+    private Material darkMetalMaterial, webMaterial, woodMaterial, bronzeMaterial, peelMat;
     private Material[] handMaterials = new Material[2];
     private Material[] splatMaterials = new Material[3];
     private Material[] portraitMaterials = new Material[3];
@@ -414,6 +513,47 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
                 triangles.Add(first + 2);
                 triangles.Add(first + 3);
             }
+        }
+
+        public List<Mesh> ToMeshes(string meshName, Transform meshTransform, float cellSize)
+        {
+            List<Mesh> result = new List<Mesh>();
+            int quadCount = vertices.Count / 4;
+            var groups = new Dictionary<long, List<int>>();
+            for (int q = 0; q < quadCount; q++)
+            {
+                Vector3 c = (vertices[q * 4] + vertices[q * 4 + 1] + vertices[q * 4 + 2] + vertices[q * 4 + 3]) * 0.25f;
+                long key = ((long)(Mathf.FloorToInt(c.x / cellSize) + 100000)) * 200003L
+                         + (Mathf.FloorToInt(c.z / cellSize) + 100000);
+                List<int> list;
+                if (!groups.TryGetValue(key, out list)) { list = new List<int>(); groups[key] = list; }
+                list.Add(q);
+            }
+            int n = 0;
+            foreach (var kv in groups)
+            {
+                var v = new List<Vector3>(); var nr = new List<Vector3>();
+                var uv = new List<Vector2>(); var tr = new List<int>();
+                foreach (int q in kv.Value)
+                {
+                    int baseIndex = v.Count;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        Vector3 p = vertices[q * 4 + k];
+                        v.Add(meshTransform != null ? meshTransform.InverseTransformPoint(p) : p);
+                        nr.Add(normals[q * 4 + k]);
+                        uv.Add(uvs[q * 4 + k]);
+                    }
+                    for (int t = 0; t < 6; t++) tr.Add(baseIndex + triangles[q * 6 + t] - q * 4);
+                }
+                Mesh m = new Mesh();
+                m.name = meshName + "_" + n++;
+                m.SetVertices(v); m.SetNormals(nr); m.SetUVs(0, uv); m.SetTriangles(tr, 0);
+                m.RecalculateBounds();
+                m.RecalculateTangents();
+                result.Add(m);
+            }
+            return result;
         }
 
         // meshTransform = null -> los vertices ya estan en espacio local.
@@ -511,6 +651,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         }
 
         Clear();
+        if (forceDarkPresetOnBuild) ApplyDarkHorrorPreset();
         horrorLights.Clear();
         movingPortraits.Clear();
         portraitBaseRotations.Clear();
@@ -538,6 +679,9 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
             return;
         }
 
+        LoadBundledAntiquePortraits();
+        if (!useProceduralMaterials)
+            Debug.LogWarning("[MazePath] 'Use Procedural Materials' esta DESACTIVADO: se usan los materiales lisos asignados y no se aplican el damasco, el deterioro, el relieve ni 'Surface Brightness'. Activalo para el aspecto tetrico.");
         PrepareMaterials();
 
         float sampleStep = Mathf.Max(0.1f, Mathf.Min(segmentLength, meshSampleSpacing));
@@ -596,7 +740,11 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         }
 
         PlaceDecorationsAndLights(root, samples);
+        CreateContinuousFillLights(root, samples);
 
+        Debug.Log("[MazePath] Aspecto oscuro | procedural=" + useProceduralMaterials +
+                  " | brillo=" + surfaceBrightness + " | luces=" + corridorLightLevel +
+                  " | pared=" + (activeWall != null ? activeWall.name : "NULL"));
         Debug.Log("[MazePath] Pasillo creado: " +
                   samples[samples.Count - 1].distance.ToString("F1") +
                   " m. Muestras: " + samples.Count + ".");
@@ -891,9 +1039,41 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         CreateMeshObject(objectName, root, mesh, material, withCollider);
     }
 
+    private void CreateChunkObject(string objectName, Transform parent, Mesh mesh, Material material, bool withCollider)
+    {
+        GameObject chunk = new GameObject(objectName);
+        chunk.transform.SetParent(parent, true);
+        chunk.AddComponent<MeshFilter>().sharedMesh = mesh;
+        MeshRenderer r = chunk.AddComponent<MeshRenderer>();
+        if (material != null) r.sharedMaterial = material;
+        if (withCollider)
+        {
+            MeshCollider mc = chunk.AddComponent<MeshCollider>();
+            mc.sharedMesh = mesh;
+            mc.convex = false;
+            mc.cookingOptions = MeshColliderCookingOptions.CookForFasterSimulation;
+        }
+    }
+
     private void CreateMeshObject(
         string objectName, Transform root, SurfaceBuilder builder, Material material, bool withCollider)
     {
+        if (meshChunkSize >= 0.5f)
+        {
+            List<Mesh> parts = builder.ToMeshes(objectName + "_Mesh", root, meshChunkSize);
+            Transform holder = root;
+            if (parts.Count > 1)
+            {
+                GameObject group = new GameObject(objectName);
+                group.transform.SetParent(root, true);
+                holder = group.transform;
+            }
+            for (int i = 0; i < parts.Count; i++)
+                CreateChunkObject(parts.Count > 1 ? objectName + "_" + i : objectName,
+                                  holder, parts[i], material, withCollider);
+            return;
+        }
+
         GameObject go = new GameObject(objectName);
         go.transform.SetParent(root, true);
 
@@ -997,6 +1177,38 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         }
     }
 
+    private PathSample SampleAtDistance(List<PathSample> samples, float targetDistance)
+    {
+        if (samples == null || samples.Count == 0)
+            return new PathSample { position = transform.position, forward = transform.forward, right = transform.right, width = width };
+
+        if (targetDistance <= samples[0].distance)
+            return samples[0];
+
+        for (int i = 1; i < samples.Count; i++)
+        {
+            if (samples[i].distance >= targetDistance)
+            {
+                PathSample a = samples[i - 1];
+                PathSample b = samples[i];
+                float t = Mathf.InverseLerp(a.distance, b.distance, targetDistance);
+                Vector3 forward = Vector3.Slerp(a.forward, b.forward, t).normalized;
+                Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
+
+                return new PathSample
+                {
+                    position = Vector3.Lerp(a.position, b.position, t),
+                    forward = forward,
+                    right = right,
+                    distance = targetDistance,
+                    width = Mathf.Lerp(a.width, b.width, t)
+                };
+            }
+        }
+
+        return samples[samples.Count - 1];
+    }
+
     private bool IsFree(float distance, int side, float radius)
     {
         for (int i = 0; i < occupied.Count; i++)
@@ -1065,7 +1277,15 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
             bloodMessages != null && bloodMessages.Length > 0)
         {
             int idx = 0;
-            foreach (PathSample p in Steps(s, bloodMessageSpacing, bloodMessageSpacing * 0.62f))
+            float bloodStep = bloodMessageSpacing;
+            float bloodFirst = bloodMessageSpacing * 0.62f;
+            if (canDecorate)
+            {
+                // En el hueco entre dos cuadros, para que no se solapen ni se descarten.
+                bloodStep = decorationSpacing * Mathf.Max(1, Mathf.RoundToInt(bloodMessageSpacing / decorationSpacing));
+                bloodFirst = decorationSpacing * 0.5f;
+            }
+            foreach (PathSample p in Steps(s, bloodStep, bloodFirst))
             {
                 int side = (idx % 2 == 0) ? -1 : 1;
                 if (!IsFree(p.distance, side, 2.2f)) side = -side;
@@ -1103,12 +1323,14 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
             {
                 if (IsFree(p.distance, -1, 1.3f))
                 {
-                    CreateWallSconce(root, p, -1, idx);
+                    bool illuminateLeft = (idx % 2 == 0);
+                    CreateWallSconce(root, p, -1, idx, illuminateLeft);
                     Occupy(p.distance, -1);
                 }
                 if (sconcesBothSides && IsFree(p.distance, 1, 1.3f))
                 {
-                    CreateWallSconce(root, p, 1, idx);
+                    bool illuminateRight = (idx % 2 != 0);
+                    CreateWallSconce(root, p, 1, idx, illuminateRight);
                     Occupy(p.distance, 1);
                 }
                 idx++;
@@ -1119,11 +1341,30 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         if (buildLights)
         {
             int idx = 0;
-            foreach (PathSample p in Steps(s, lightSpacing, lightSpacing))
+            // Primera lampara cerca del inicio y ultima cerca del final.
+            // Se usa una pasada propia para que la iluminacion no dependa
+            // del primerAt de Steps ni deje un tramo inicial demasiado largo a oscuras.
+            float totalLength = s[s.Count - 1].distance;
+            float step = Mathf.Max(1.5f, lightSpacing);
+            float nextDistance = Mathf.Min(1.0f, step * 0.5f);
+            float lastDistance = Mathf.Max(nextDistance, totalLength - 0.6f);
+
+            while (nextDistance <= lastDistance + 0.001f)
             {
+                PathSample p = SampleAtDistance(s, nextDistance);
                 Vector3 position = p.position + Vector3.up * (wallHeight - lightHeight);
                 CreateCeilingLight(root, position,
                     Quaternion.LookRotation(p.forward, Vector3.up), idx++);
+                nextDistance += step;
+            }
+
+            // Refuerzo en el extremo si la ultima lampara quedo lejos de la salida.
+            if (totalLength > 1.5f && (lastDistance - (nextDistance - step)) > step * 0.55f)
+            {
+                PathSample endSample = SampleAtDistance(s, lastDistance);
+                Vector3 endPosition = endSample.position + Vector3.up * (wallHeight - lightHeight);
+                CreateCeilingLight(root, endPosition,
+                    Quaternion.LookRotation(endSample.forward, Vector3.up), idx++);
             }
         }
 
@@ -1160,6 +1401,26 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
             }
         }
 
+        // 11) Vigas del techo
+        if (buildCeilingBeams && buildRoof)
+        {
+            int idx = 0;
+            foreach (PathSample p in Steps(s, ceilingBeamSpacing, ceilingBeamSpacing * 0.5f))
+                CreateCeilingBeam(root, p, idx++);
+        }
+
+        // 12) Tiras de papel pintado despegadas
+        if (enableHorrorEffects && buildPeelingStrips && buildWalls)
+        {
+            int idx = 0;
+            foreach (PathSample p in Steps(s, peelingStripSpacing, peelingStripSpacing * 0.35f))
+            {
+                int side = rng.Next(0, 2) == 0 ? -1 : 1;
+                if (IsFree(p.distance, side, 0.9f)) CreatePeelingStrip(root, p, side, idx++);
+                if (rng.NextDouble() < 0.5 && IsFree(p.distance, -side, 0.9f)) CreatePeelingStrip(root, p, -side, idx++);
+            }
+        }
+
         // 10) Telaranas
         if (enableHorrorEffects && buildCobwebs && buildWalls)
         {
@@ -1181,7 +1442,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         {
             GameObject instance = Instantiate(lightPrefab, position, rotation, root);
             instance.name = "CeilingLight_" + index;
-            RegisterPrefabLights(instance);
+            RegisterPrefabLights(instance, lightIntensity, lightRange, true);
             return;
         }
 
@@ -1195,8 +1456,8 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
             Light point = lamp.AddComponent<Light>();
             point.type = LightType.Point;
             point.color = lightColor;
-            point.intensity = lightIntensity;
-            point.range = lightRange;
+            point.intensity = lightIntensity * corridorLightLevel;
+            point.range = lightRange * lightRangeScale;
             point.shadows = lightShadows;
             h = RegisterHorrorLight(point);
         }
@@ -1255,12 +1516,57 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
             new Vector3(0f, 0.01f, 0f), Vector3.zero, new Vector3(0.12f, 0.16f, 0.12f), glow);
         h.emissive = glow;
         h.emissiveBase = emission;
+        h.dead = rng.NextDouble() < deadLampFraction;
 
         if (buildDust && enableHorrorEffects)
             CreateDust(lamp.transform, position + Vector3.down * 0.7f);
     }
 
-    private void CreateWallSconce(Transform root, PathSample p, int side, int index)
+    private void CreateCeilingBeam(Transform root, PathSample p, int index)
+    {
+        float span = p.width + wallThickness;
+        Vector3 pos = p.position + Vector3.up * (wallHeight - 0.11f);
+        GameObject beam = CreatePrimitivePart("CeilingBeam_" + index, PrimitiveType.Cube, root,
+            Vector3.zero, Vector3.zero, new Vector3(R(0.18f, 0.26f), 0.22f, span), GetWoodMaterial());
+        beam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(p.right, Vector3.up));
+    }
+
+    private Material GetPeelMaterial()
+    {
+        if (peelMat == null && activeWall != null)
+        {
+            peelMat = new Material(activeWall);
+            peelMat.name = "Wallpaper_Peeling";
+            SetCullOff(peelMat);
+        }
+        return peelMat;
+    }
+
+    // Tira de papel pintado despegada: pegada arriba y combada hacia el pasillo por abajo.
+    private void CreatePeelingStrip(Transform root, PathSample p, int side, int index)
+    {
+        Material m = GetPeelMaterial();
+        if (m == null) return;
+
+        Vector3 inward = -p.right * side;
+        float len = R(0.5f, 0.95f);
+        float wd = R(0.25f, 0.5f);
+        Vector3 top = p.position
+            + p.right * (side * p.width * 0.5f)
+            + p.forward * R(-0.6f, 0.6f)
+            + inward * 0.012f
+            + Vector3.up * (wallHeight - 0.12f);
+
+        GameObject pivot = new GameObject("PeelingStrip_" + index);
+        pivot.transform.SetParent(root, true);
+        pivot.transform.SetPositionAndRotation(top,
+            Quaternion.LookRotation(-inward, Vector3.up) * Quaternion.Euler(R(10f, 28f), 0f, R(-6f, 6f)));
+
+        CreatePrimitivePart("Strip", PrimitiveType.Quad, pivot.transform,
+            new Vector3(0f, -len * 0.5f, 0f), Vector3.zero, new Vector3(wd, len, 1f), m);
+    }
+
+    private void CreateWallSconce(Transform root, PathSample p, int side, int index, bool illuminate)
     {
         Vector3 inward = -p.right * side;
         Vector3 position = p.position
@@ -1275,7 +1581,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         {
             GameObject instance = Instantiate(wallSconcePrefab, position, rotation, root);
             instance.name = sconceName;
-            RegisterPrefabLights(instance);
+            RegisterPrefabLights(instance, sconceIntensity, sconceRange, illuminate);
             return;
         }
 
@@ -1323,7 +1629,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         CreateLathe("Sconce_Shade", tr, new Vector3(0f, 0.27f, zb + 0.17f), shade, 18, glow);
 
         HorrorLight h;
-        if (createRealLights)
+        if (createRealLights && illuminate)
         {
             GameObject lightObject = new GameObject("Sconce_PointLight");
             lightObject.transform.SetParent(tr, false);
@@ -1332,8 +1638,8 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
             Light point = lightObject.AddComponent<Light>();
             point.type = LightType.Point;
             point.color = sconceColor;
-            point.intensity = sconceIntensity;
-            point.range = sconceRange;
+            point.intensity = sconceIntensity * corridorLightLevel;
+            point.range = sconceRange * lightRangeScale;
             point.shadows = sconceShadows;
             h = RegisterHorrorLight(point);
         }
@@ -1343,6 +1649,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         }
         h.emissive = glow;
         h.emissiveBase = emission;
+        h.dead = rng.NextDouble() < deadLampFraction;
     }
 
     private HorrorLight RegisterHorrorLight(Light lightSource)
@@ -1380,16 +1687,42 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         return h;
     }
 
-    private void RegisterPrefabLights(GameObject prefabInstance)
+    private void RegisterPrefabLights(GameObject prefabInstance, float targetIntensity, float targetRange, bool illuminate)
     {
+        if (prefabInstance == null) return;
+
         Light[] found = prefabInstance.GetComponentsInChildren<Light>(true);
+
+        if (!createRealLights || !illuminate)
+        {
+            foreach (Light existingLight in found)
+                existingLight.enabled = false;
+            return;
+        }
+
+        // Si el prefab solo contiene la malla de la lampara y no una luz real,
+        // crear una luz puntual con la intensidad configurada para este tipo de lampara.
+        if (found.Length == 0)
+        {
+            GameObject fillObject = new GameObject("Generated_Fill_PointLight");
+            fillObject.transform.SetParent(prefabInstance.transform, false);
+            fillObject.transform.localPosition = new Vector3(0f, -0.25f, 0f);
+
+            Light fill = fillObject.AddComponent<Light>();
+            fill.type = LightType.Point;
+            fill.color = lightColor;
+            fill.intensity = targetIntensity * corridorLightLevel;
+            fill.range = targetRange * lightRangeScale;
+            fill.shadows = lightShadows;
+            RegisterHorrorLight(fill);
+            return;
+        }
+
         foreach (Light foundLight in found)
         {
-            if (!createRealLights)
-            {
-                foundLight.enabled = false;
-                continue;
-            }
+            foundLight.enabled = true;
+            foundLight.intensity = targetIntensity * corridorLightLevel;
+            foundLight.range = targetRange * lightRangeScale;
             RegisterHorrorLight(foundLight);
         }
     }
@@ -1512,6 +1845,35 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
                 trackingPupils.Add(t);
     }
 
+    // Baja el brillo de los materiales de los cuadros sin quitarles visibilidad.
+    private void DimPortraitMaterials(GameObject instance)
+    {
+        if (instance == null) return;
+        Renderer[] renderers = instance.GetComponentsInChildren<Renderer>(true);
+        foreach (Renderer rend in renderers)
+        {
+            Material[] materials = rend.materials;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                Material mat = materials[i];
+                if (mat == null) continue;
+                if (mat.HasProperty("_BaseColor"))
+                {
+                    Color c = mat.GetColor("_BaseColor");
+                    mat.SetColor("_BaseColor", new Color(c.r * 0.78f, c.g * 0.78f, c.b * 0.78f, c.a));
+                }
+                else if (mat.HasProperty("_Color"))
+                {
+                    Color c = mat.GetColor("_Color");
+                    mat.SetColor("_Color", new Color(c.r * 0.78f, c.g * 0.78f, c.b * 0.78f, c.a));
+                }
+                if (mat.HasProperty("_EmissionColor"))
+                    mat.SetColor("_EmissionColor", mat.GetColor("_EmissionColor") * 0.35f);
+            }
+            rend.materials = materials;
+        }
+    }
+
     private void CreateDecoration(Transform root, PathSample p, int side, int index)
     {
         Vector3 inward = -p.right * side;
@@ -1520,8 +1882,9 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
             + inward * decorationOffset
             + Vector3.up * decorationHeight;
 
-        // Ligeramente torcidos, como si llevaran anos sin tocarse.
-        Quaternion rotation = Quaternion.LookRotation(inward, Vector3.up)
+        // Los prefabs de este proyecto tienen el frontal orientado hacia -Z local.
+        // Invertimos la direccion para que la cara visible mire al interior del pasillo.
+        Quaternion rotation = Quaternion.LookRotation(-inward, Vector3.up)
                               * Quaternion.Euler(0f, 0f, R(-2.5f, 2.5f));
 
         GameObject instance = null;
@@ -1530,6 +1893,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         {
             instance = Instantiate(prefab, position, rotation, root);
             instance.name = "Decoration_" + (side < 0 ? "L_" : "R_") + index;
+            DimPortraitMaterials(instance);
             RegisterPrefabPupils(instance);
         }
         else if (useGeneratedPortraits)
@@ -1569,6 +1933,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
             revealObject = Instantiate(prefab, original.position, original.rotation, original.parent);
             revealObject.transform.localScale = original.localScale;
             revealObject.name = "Portrait_Reveal_" + index;
+            DimPortraitMaterials(revealObject);
             RegisterPrefabPupils(revealObject);
         }
 
@@ -1950,7 +2315,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
             + inward * 0.02f
             + Vector3.up * height;
 
-        // El texto se lee mirando hacia +Z del TextMesh: debe apuntar a la pared.
+        // TextMesh se lee desde su lado -Z: el +Z debe apuntar hacia la pared.
         Quaternion rotation = Quaternion.LookRotation(-inward, Vector3.up);
 
         GameObject textObject = new GameObject("BloodMessage_" + index);
@@ -1970,10 +2335,13 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         MeshRenderer renderer = textObject.GetComponent<MeshRenderer>();
         if (renderer != null)
         {
-            Material fontMaterial = renderer.sharedMaterial;
+            Font bFont = GetBloodFont();
+            if (bFont != null) textMesh.font = bFont;
+            Material fontMaterial = bFont != null ? bFont.material : renderer.sharedMaterial;
             Texture fontAtlas = fontMaterial != null ? fontMaterial.mainTexture : null;
-            Material bloodMaterial = GetBloodTextMaterial(fontAtlas);
-            if (bloodMaterial != null) renderer.sharedMaterial = bloodMaterial;
+            // usa el material de la fuente
+            if (fontMaterial != null) renderer.sharedMaterial = fontMaterial;
+            if (renderer.sharedMaterial != null) SetCullOff(renderer.sharedMaterial);
             renderer.shadowCastingMode = ShadowCastingMode.Off;
         }
 
@@ -2108,6 +2476,38 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         quad.transform.SetPositionAndRotation(pos, rot);
     }
 
+    // Luz de relleno fija y suave. Evita que zonas enteras queden negras cuando URP
+    // limita el numero de luces adicionales que puede evaluar sobre una malla continua.
+    // Estas luces no parpadean ni participan en los apagones de terror.
+    private void CreateContinuousFillLights(Transform root, List<PathSample> samples)
+    {
+        if (!createRealLights || samples == null || samples.Count < 2) return;
+
+        float totalLength = samples[samples.Count - 1].distance;
+        const float spacing = 5.5f;
+        int fillIndex = 0;
+        for (float distance = 1.5f; distance < totalLength; distance += spacing, fillIndex++)
+        {
+            PathSample sample = SampleAtDistance(samples, distance);
+            GameObject holder = new GameObject("Corridor_Fill_Light");
+            holder.transform.SetParent(root, true);
+            holder.transform.position = sample.position + Vector3.up * 2.15f;
+
+            Light fill = holder.AddComponent<Light>();
+            fill.type = LightType.Point;
+            fill.color = new Color(1f, 0.72f, 0.48f);
+            fill.intensity = 0.16f * fillLightLevel;
+            fill.range = 4.0f * lightRangeScale;
+            fill.shadows = LightShadows.None;
+            fill.renderMode = LightRenderMode.Auto;
+            fill.enabled = true;
+
+            // El relleno tambien parpadea, pero permanece muy tenue.
+            HorrorLight flicker = RegisterHorrorLight(fill);
+            if (flicker != null) flicker.steady = false;
+        }
+    }
+
     // ------------------------------------------------------------------ update
 
     private void Awake()
@@ -2174,9 +2574,17 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
                 if (time >= h.blackoutUntil && lightOutageChance > 0f &&
                     Random.value < lightOutageChance * Time.deltaTime)
                     h.blackoutUntil = time + lightOutageDuration * Random.Range(0.5f, 3f);
+
+                if (time >= h.burstUntil && lightBurstChance > 0f &&
+                    Random.value < lightBurstChance * Time.deltaTime)
+                    h.burstUntil = time + Random.Range(0.25f, 0.9f);
+
+                if (time < h.burstUntil)
+                    flicker *= Mathf.PerlinNoise(h.seed + 5.3f, time * 38f) > 0.5f ? 1f : 0.04f;
             }
 
             float factor = time < h.blackoutUntil ? 0f : flicker;
+            if (h.dead) factor = Mathf.PerlinNoise(h.seed + 3.1f, time * 2.5f) > 0.9f ? 0.5f : 0f;
             if (h.light != null)
                 h.light.intensity = h.baseIntensity * factor;
 
@@ -2184,9 +2592,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
                 h.emissive.SetColor("_EmissionColor", h.emissiveBase * factor);
         }
 
-        Transform playerCamera = horrorPlayerCamera != null
-            ? horrorPlayerCamera
-            : (Camera.main != null ? Camera.main.transform : null);
+        Transform playerCamera = GetPlayerCamera();
 
         // Los mensajes se dibujan progresivamente cuando el jugador pasa junto a ellos.
         if (playerCamera != null)
@@ -2200,9 +2606,15 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
                     continue;
                 }
 
-                if (!revealText.started &&
-                    Vector3.Distance(playerCamera.position, revealText.textMesh.transform.position)
-                        <= textTriggerDistance)
+                Vector3 toMessage = revealText.textMesh.transform.position - playerCamera.position;
+                float messageDistance = toMessage.magnitude;
+                float messageLookDot = messageDistance > 0.001f
+                    ? Vector3.Dot(playerCamera.forward, toMessage / messageDistance)
+                    : 1f;
+
+                // Solo comienza a escribirse cuando el jugador se acerca Y mira directamente
+                // hacia el mensaje. La escritura queda visible mientras se completa.
+                if (!revealText.started && messageDistance <= textTriggerDistance && messageLookDot >= textTriggerLookDot)
                 {
                     revealText.started = true;
                     revealText.startedAt = time;
@@ -2295,17 +2707,37 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
                 if (eye == null) continue;
 
                 Vector3 toPlayer = playerCamera.position - eye.position;
-                if (toPlayer.sqrMagnitude > rangeSqr) continue;
+                Vector3 targetLocalPosition = Vector3.zero;
+                Quaternion targetLocalRotation = Quaternion.identity;
 
-                Vector3 dir = eye.InverseTransformDirection(toPlayer).normalized;
-                dir.z = Mathf.Max(0.35f, dir.z);
-                dir.Normalize();
+                if (toPlayer.sqrMagnitude <= rangeSqr)
+                {
+                    Vector3 dir = eye.InverseTransformDirection(toPlayer).normalized;
+                    dir.z = Mathf.Max(0.35f, dir.z);
+                    dir.Normalize();
+
+                    targetLocalPosition = dir * 0.47f;
+                    targetLocalRotation = Quaternion.LookRotation(dir, Vector3.up);
+                }
 
                 pupil.localPosition = Vector3.Lerp(
-                    pupil.localPosition, dir * 0.47f, Time.deltaTime * 10f);
-                pupil.localRotation = Quaternion.LookRotation(dir, Vector3.up);
+                    pupil.localPosition, targetLocalPosition, Time.deltaTime * 10f);
+                pupil.localRotation = Quaternion.Slerp(
+                    pupil.localRotation, targetLocalRotation, Time.deltaTime * 10f);
             }
         }
+    }
+
+    private Transform cachedPlayerCamera;
+    private Transform GetPlayerCamera()
+    {
+        if (horrorPlayerCamera != null) return horrorPlayerCamera;
+        if (Camera.main != null) return Camera.main.transform;
+        if (cachedPlayerCamera != null && cachedPlayerCamera.gameObject.activeInHierarchy) return cachedPlayerCamera;
+        foreach (Camera c in Camera.allCameras)
+            if (c != null && c.enabled && c.cameraType == CameraType.Game)
+            { cachedPlayerCamera = c.transform; return cachedPlayerCamera; }
+        return null;
     }
 
     private void OnPortraitRevealed(Vector3 position)
@@ -2360,6 +2792,16 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         m.EnableKeyword("_NORMALMAP");
     }
 
+    // La emision plana aplanaba las paredes (pintaba un color uniforme encima de la textura).
+    // Con esto la emision lleva el dibujo de la textura: el damasco, el moho y las grietas se ven
+    // aunque haya poca luz, y las paredes nunca quedan en negro puro.
+    private static void EmissionFromBase(Material m)
+    {
+        if (m == null || !m.HasProperty("_EmissionMap") || !m.HasProperty("_BaseMap")) return;
+        Texture baseTex = m.GetTexture("_BaseMap");
+        if (baseTex != null) m.SetTexture("_EmissionMap", baseTex);
+    }
+
     private static void SetCullOff(Material m)
     {
         if (m != null && m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f);
@@ -2391,6 +2833,12 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         return m;
     }
 
+    private Color Dim(Color c)
+    {
+        float b = surfaceBrightness;
+        return new Color(c.r * b, c.g * b, c.b * b, 1f);
+    }
+
     private static void SetTransparent(Material m)
     {
         if (m.HasProperty("_Surface")) m.SetFloat("_Surface", 1f);
@@ -2419,7 +2867,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
     {
         eyeMaterial = irisMaterial = pupilMaterial = demonEyeMaterial = demonPupilMaterial = socketMaterial = null;
         darkMetalMaterial = webMaterial = woodMaterial = bronzeMaterial = null;
-        goldMat = brassMat = dustMat = paperMat = null;
+        goldMat = brassMat = dustMat = paperMat = peelMat = null;
         generatedBloodTextMaterial = bloodSolidMaterial = null;
         handMaterials = new Material[2];
         splatMaterials = new Material[3];
@@ -2440,29 +2888,35 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
             int seed = randomSeed != 0 ? randomSeed : 7;
             Texture2D normal;
 
-            activeGround = MakeLit("Floor_Horror", Color.white,
+            activeGround = MakeLit("Floor_Horror", Dim(Color.white),
                 MakeFloorTexture(size, floorColor, seed, out normal), 0.22f, Color.black);
             SetNormalMap(activeGround, normal, 1f);
 
             // El damasco ocupa un azulejo de 1 m x 1 m.
-            activeWall = MakeLit("Wall_Horror", Color.white,
-                MakeWallTexture(size, wallColor, seed + 1, out normal), 0.08f, Color.black);
+            activeWall = MakeLit("Wall_Horror", Dim(Color.white),
+                MakeWallTexture(size, wallColor, seed + 1, out normal), 0.08f,
+                new Color(0.13f, 0.095f, 0.060f) * surfaceGlowLevel);
             SetNormalMap(activeWall, normal, 1f);
+            EmissionFromBase(activeWall);
 
-            activeRoof = MakeLit("Roof_Horror", Color.white,
-                MakeRoofTexture(size, roofColor, seed + 2), 0.05f, Color.black);
+            activeRoof = MakeLit("Roof_Horror", Dim(Color.white),
+                MakeRoofTexture(size, roofColor, seed + 2), 0.05f,
+                new Color(0.055f, 0.043f, 0.030f) * surfaceGlowLevel);
             SetTiling(activeRoof, new Vector2(0.5f, 0.5f));
+            EmissionFromBase(activeRoof);
 
             activeBaseboard = MakeLit("Baseboard_Horror",
-                new Color(0.085f, 0.045f, 0.025f), null, 0.3f, Color.black);
+                Dim(new Color(0.085f, 0.045f, 0.025f)), null, 0.3f, Color.black);
 
-            wainscotMat = MakeLit("Wainscot_Horror", Color.white,
-                MakeWainscotTexture(size, wainscotingColor, seed + 3, out normal), 0.32f, Color.black);
+            wainscotMat = MakeLit("Wainscot_Horror", Dim(Color.white),
+                MakeWainscotTexture(size, wainscotingColor, seed + 3, out normal), 0.32f,
+                new Color(0.035f, 0.020f, 0.010f) * surfaceGlowLevel);
             SetNormalMap(wainscotMat, normal, 1f);
+            EmissionFromBase(wainscotMat);
 
-            railMat = MakeLit("WainscotRail_Horror", railColor, null, 0.35f, Color.black);
-            corniceMat = MakeLit("Cornice_Horror", new Color(0.24f, 0.19f, 0.14f), null, 0.08f, Color.black);
-            carpetMat = MakeLit("Carpet_Horror", Color.white, MakeCarpetTexture(seed + 5), 0.04f, Color.black);
+            railMat = MakeLit("WainscotRail_Horror", Dim(railColor), null, 0.35f, Color.black);
+            corniceMat = MakeLit("Cornice_Horror", Dim(new Color(0.24f, 0.19f, 0.14f)), null, 0.08f, Color.black);
+            carpetMat = MakeLit("Carpet_Horror", Dim(Color.white), MakeCarpetTexture(seed + 5), 0.04f, Color.black);
         }
         else
         {
@@ -2578,7 +3032,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
     {
         Material[] cache = reveal ? revealMaterials : portraitMaterials;
         if (cache[variant] == null)
-            cache[variant] = MakeLit(reveal ? "PortraitReveal" : "Portrait", Color.white,
+            cache[variant] = MakeLit(reveal ? "PortraitReveal" : "Portrait", new Color(0.76f, 0.76f, 0.76f, 1f),
                 MakePortraitTexture(variant, reveal), 0.2f, Color.black);
         return cache[variant];
     }
@@ -2588,7 +3042,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         Material m;
         if (!customCanvasMats.TryGetValue(tex, out m))
         {
-            m = MakeLit("Portrait_Custom", Color.white, tex, 0.2f, Color.black);
+            m = MakeLit("Portrait_Custom", new Color(0.76f, 0.76f, 0.76f, 1f), tex, 0.2f, Color.black);
             customCanvasMats[tex] = m;
         }
         return m;
@@ -2643,6 +3097,19 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         if (dustMat.HasProperty("_MainTex")) dustMat.SetTexture("_MainTex", dot);
         if (urp) SetTransparent(dustMat);
         return dustMat;
+    }
+
+    private Font cachedBloodFont;
+    private Font GetBloodFont()
+    {
+        if (bloodFont != null) return bloodFont;
+        if (cachedBloodFont != null) return cachedBloodFont;
+#if UNITY_2022_2_OR_NEWER
+        cachedBloodFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+#else
+        cachedBloodFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+#endif
+        return cachedBloodFont;
     }
 
     private Material GetBloodTextMaterial(Texture fontAtlas)
@@ -2836,6 +3303,22 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
         return Mathf.Max(Mathf.Max(petal, bud), Mathf.Max(scroll1, scroll2));
     }
 
+    private static Color BrickColor(float u, float v, int seed)
+    {
+        float bx = u * 8f;
+        float by = v * 16f;
+        int row = Mathf.FloorToInt(by);
+        float off = (row % 2) * 0.5f;
+        float fx = Mathf.Repeat(bx + off, 1f);
+        float fy = by - row;
+        int brickId = Mathf.FloorToInt(bx + off) % 8;
+        float tone = 0.6f + 0.8f * Hash2(brickId, row, seed);
+        float n = Fbm(u, v, 24, 2, seed + 9);
+        if (fx < 0.07f || fy < 0.13f)
+            return new Color(0.16f, 0.15f, 0.13f) * (0.6f + 0.6f * n);
+        return new Color(0.30f, 0.12f, 0.08f) * tone * (0.6f + 0.8f * n);
+    }
+
     private static float DamaskSmall(float x, float y)
     {
         float rd = x * 1.3f + Mathf.Abs(y);
@@ -2887,7 +3370,7 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
 
                 // Manchas y suciedad
                 float stain = Fbm(u, v, 3, 5, seed);
-                c *= Mathf.Lerp(0.38f, 1.1f, stain);
+                c *= Mathf.Lerp(0.38f - 0.18f * wallDecay, 1.1f - 0.25f * wallDecay, stain);
 
                 // Chorreras de humedad
                 float streak = PNoise(u * 24f, v * 3f, 24, 3, seed + 7);
@@ -2897,16 +3380,18 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
                 // Papel desprendido que deja ver el yeso
                 float peelK = 0f;
                 float peel = Fbm(u, v, 4, 4, seed + 31);
-                if (peel > 0.62f)
+                float peelTh = Mathf.Lerp(0.70f, 0.52f, wallDecay);
+                if (peel > peelTh)
                 {
-                    peelK = Mathf.Clamp01(Mathf.InverseLerp(0.62f, 0.70f, peel));
+                    peelK = Mathf.Clamp01(Mathf.InverseLerp(peelTh, peelTh + 0.08f, peel));
                     Color plaster = plasterBase * (0.7f + 0.5f * Fbm(u, v, 16, 2, seed + 5));
+                    if (peel > peelTh + 0.07f) plaster = BrickColor(u, v, seed);
                     c = Color.Lerp(c, plaster, peelK);
                 }
 
                 // Moho
                 float mold = Fbm(u, v, 5, 4, seed + 77);
-                if (mold > 0.60f)
+                if (mold > Mathf.Lerp(0.68f, 0.52f, wallDecay))
                     c = Color.Lerp(c, moldColor, Mathf.InverseLerp(0.60f, 0.75f, mold) * 0.85f);
 
                 // Salpicaduras y regueros de sangre seca integrados en el papel pintado.
@@ -2918,18 +3403,24 @@ public class MazePathBuilder_Orfanato : MonoBehaviour
                 bloodRun *= Mathf.SmoothStep(0.67f, 0.86f, bloodCloud);
                 c = Color.Lerp(c, driedBlood, Mathf.Clamp01(bloodMask * 0.82f + bloodRun * 0.32f));
 
+                // Grietas en la pared
+                float crackW = Fbm(u, v, 5, 3, seed + 151);
+                if (Mathf.Abs(crackW - 0.5f) < 0.006f * (0.5f + wallDecay)) c *= 0.12f;
+                float crackW2 = Fbm(u, v, 9, 2, seed + 161);
+                if (Mathf.Abs(crackW2 - 0.5f) < 0.004f * (0.5f + wallDecay)) c *= 0.25f;
+
                 c *= 0.92f + 0.16f * Hash2(x, y, seed);
                 c.a = 1f;
                 px[y * size + x] = c;
 
                 if (hgt != null)
                     hgt[y * size + x] = 0.5f + dm * 0.35f * (1f - peelK)
-                                        + (Hash2(x / 2, y / 2, seed) - 0.5f) * 0.1f - peelK * 0.3f;
+                                        + (Hash2(x / 2, y / 2, seed) - 0.5f) * 0.1f - peelK * 0.55f;
             }
         }
 
         FinishTexture(tex, px);
-        normalMap = hgt != null ? MakeNormalMap(hgt, size, size, 5f, "Wall_Normal") : null;
+        normalMap = hgt != null ? MakeNormalMap(hgt, size, size, wallReliefStrength, "Wall_Normal") : null;
         return tex;
     }
 

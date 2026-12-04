@@ -1,0 +1,32 @@
+ANTIQUE HAUNTED PAINTINGS — UNITY 6 / URP
+
+Incluye 4 retratos antiguos en versión NORMAL y HORROR (8 PNG):
+- Niña
+- Monja
+- Niño
+- Anciana
+
+Los PNG incluyen el marco dorado envejecido y la pintura, listos para usarse como textura.
+El script HauntedPaintingPrefab.cs cambia de retrato al acercarse mientras el jugador mira hacia otro lado,
+y vuelve al normal al alejarse (configurable).
+
+CREAR LOS PREFABS EN UNITY
+1. Descomprime la carpeta Antique_Haunted_Paintings dentro de tu proyecto Unity, en Assets.
+2. Espera a que Unity importe las 8 imágenes.
+3. Comprueba que HauntedPaintingPrefab.cs está en Assets/Antique_Haunted_Paintings.
+4. Deja HauntedPaintingPrefabBuilder.cs dentro de la subcarpeta Editor.
+5. En Unity, ejecuta Tools > Horror > Build Antique Painting Prefabs.
+6. Los 4 prefabs aparecerán en Prefabs. Arrastra uno a la escena.
+
+CONFIGURACIÓN
+- Player: arrastra el transform del jugador/cámara. Si lo dejas vacío, intenta usar Camera.main.
+- Trigger Distance: distancia de activación.
+- Look Away Dot: sensibilidad para considerar que el jugador ha apartado la mirada.
+- Transition Speed: rapidez del cambio.
+- Return To Normal When Far: vuelve a la imagen normal al alejarse.
+
+NOTAS
+- Los prefabs se construyen desde Unity mediante el menú; el generador localiza automáticamente
+  la carpeta donde está instalado, por lo que puedes conservar o cambiar el nombre de la carpeta principal.
+- Para que el cambio funcione, orienta el Quad hacia el pasillo y asigna la cámara/jugador si no tiene MainCamera.
+- Si quieres que el cuadro permanezca terrorífico después de activarse, desmarca Return To Normal When Far.
