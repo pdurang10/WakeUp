@@ -49,7 +49,6 @@ public class MenuPausa : MonoBehaviour
     public NavMeshAgent monstruo;
 
     private bool juegoPausado = false;
-    private bool inventarioAbierto = false;
     private Coroutine rutinaAviso;
 
     class EntradaPuerta
@@ -123,26 +122,9 @@ public class MenuPausa : MonoBehaviour
             {
                 Continuar();
             }
-            else if (inventarioAbierto)
-            {
-                CerrarInventario();
-            }
-            else
+            else 
             {
                 Pausar();
-            }
-        }
-
-        // Tecla I
-        if (Keyboard.current.iKey.wasPressedThisFrame)
-        {
-            if (!juegoPausado && !inventarioAbierto)
-            {
-                AbrirInventario();
-            }
-            else if (inventarioAbierto)
-            {
-                CerrarInventario();
             }
         }
     }
@@ -210,28 +192,6 @@ public class MenuPausa : MonoBehaviour
         Cursor.visible = true;
 
         SceneManager.LoadScene(escenaMenu);
-    }
-
-    public void AbrirInventario()
-    {
-        panelInventario.SetActive(true);
-
-        inventarioAbierto = true;
-        Time.timeScale = 0f;
-        AudioListener.pause = true;
-
-        MostrarCursor(true);
-    }
-
-    public void CerrarInventario()
-    {
-        panelInventario.SetActive(false);
-
-        inventarioAbierto = false;
-        Time.timeScale = 1f;
-        AudioListener.pause = false;
-
-        MostrarCursor(false);
     }
 
     void MostrarCursor(bool mostrar)
