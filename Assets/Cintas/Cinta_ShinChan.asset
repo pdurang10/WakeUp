@@ -15,3 +15,4 @@ MonoBehaviour:
   tapeName: Segunda Pelicula
   video: {fileID: 32900000, guid: 5bc2dab5740f1f4429b734801eff3085, type: 3}
   volume: 1
+  ficha: {fileID: 11400000, guid: de4c082f1cfa79e46beccb5d06220062, type: 2}

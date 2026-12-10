@@ -29490,7 +29490,17 @@ MonoBehaviour:
   vignette: {fileID: 179114801}
   grain: {fileID: 1690241591}
   title: {fileID: 1383970900}
-  grainStrength: 0.06
+  reducirParpadeos: 0
+  sangre: 1
+  volumenLatido: 0.5
+  letrasPorSegundo: 20
+  susurrosInfantiles:
+  - JUEGA CONMIGO
+  - "MAM\xC1 NO VA A VOLVER"
+  - NO APAGUES LA LUZ
+  - CUENTA HASTA DIEZ
+  titulo: INVENTARIO
+  volumenCajaMusica: 0.35
 --- !u!114 &1453577329
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -47130,67 +47140,6 @@ Transform:
   - {fileID: 7286717298168231809}
   m_Father: {fileID: 8167678294538231222}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &2277072324212738302
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 4933953683174308148, guid: 8431f315d90abc74388cc487a7ae07d4, type: 3}
-      propertyPath: m_Name
-      value: cinta2
-      objectReference: {fileID: 0}
-    - target: {fileID: 5202014585218420865, guid: 8431f315d90abc74388cc487a7ae07d4, type: 3}
-      propertyPath: tape
-      value: 
-      objectReference: {fileID: 11400000, guid: ccead13bc21d17e45a24de6e2ccfc1ca, type: 2}
-    - target: {fileID: 8241356529352917355, guid: 8431f315d90abc74388cc487a7ae07d4, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 17.291
-      objectReference: {fileID: 0}
-    - target: {fileID: 8241356529352917355, guid: 8431f315d90abc74388cc487a7ae07d4, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.909
-      objectReference: {fileID: 0}
-    - target: {fileID: 8241356529352917355, guid: 8431f315d90abc74388cc487a7ae07d4, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -14.076
-      objectReference: {fileID: 0}
-    - target: {fileID: 8241356529352917355, guid: 8431f315d90abc74388cc487a7ae07d4, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8241356529352917355, guid: 8431f315d90abc74388cc487a7ae07d4, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8241356529352917355, guid: 8431f315d90abc74388cc487a7ae07d4, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8241356529352917355, guid: 8431f315d90abc74388cc487a7ae07d4, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8241356529352917355, guid: 8431f315d90abc74388cc487a7ae07d4, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8241356529352917355, guid: 8431f315d90abc74388cc487a7ae07d4, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8241356529352917355, guid: 8431f315d90abc74388cc487a7ae07d4, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 8431f315d90abc74388cc487a7ae07d4, type: 3}
 --- !u!1 &2294887225495130925
 GameObject:
   m_ObjectHideFlags: 0
@@ -54450,7 +54399,6 @@ SceneRoots:
   - {fileID: 2025744123}
   - {fileID: 835841637}
   - {fileID: 357315789}
-  - {fileID: 2277072324212738302}
   - {fileID: 92041751}
   - {fileID: 527923661}
   - {fileID: 485917186}
