@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -12,39 +11,30 @@ using TMPro;
 public static class HorrorInventorySetup
 {
     private const string Folder = "Assets/HorrorInventoryGenerated";
-    private static readonly Color Bone = new Color(0.80f, 0.76f, 0.70f);
-    private static readonly Color Dim = new Color(0.52f, 0.44f, 0.43f);
-    private static readonly Color Blood = new Color(0.48f, 0.035f, 0.055f);
-    private static readonly Color Panel = new Color(0.062f, 0.05f, 0.056f);
+    private static readonly Color Bone = new Color(.80f, .76f, .70f);
+    private static readonly Color Gold = new Color(.87f, .76f, .62f);
+    private static TMP_FontAsset font;
 
-    [MenuItem("Tools/Horror Inventory/1 - Crear inventario horizontal")]
+    [MenuItem("Tools/Horror Inventory/1 - Crear inventario (estilo orfanato)")]
     public static void Generate()
     {
-        Behaviour player = null, uiAudio = null;
-        Object openSound = null, closeSound = null;
+        Behaviour player = null;
+        Object uiAudio = null, openSound = null, closeSound = null;
         List<HorrorInventoryUI> old = FindInScene<HorrorInventoryUI>();
-
         if (old.Count > 0 && !EditorUtility.DisplayDialog("Inventario anterior",
-            "Se sustituirá la interfaz de inventario que ya hay en la escena (se puede deshacer con Ctrl+Z).",
-            "Sustituir", "Cancelar")) return;
+            "Se sustituirá la interfaz de inventario (Ctrl+Z para deshacer).", "Sustituir", "Cancelar")) return;
 
         foreach (HorrorInventoryUI previous in old)
         {
-            if (previous == null) continue;
             SerializedObject so = new SerializedObject(previous);
             if (player == null) player = so.FindProperty("playerController").objectReferenceValue as Behaviour;
-            if (uiAudio == null) uiAudio = so.FindProperty("uiAudio").objectReferenceValue as AudioSource;
+            if (uiAudio == null) uiAudio = so.FindProperty("uiAudio").objectReferenceValue;
             if (openSound == null) openSound = so.FindProperty("openSound").objectReferenceValue;
             if (closeSound == null) closeSound = so.FindProperty("closeSound").objectReferenceValue;
-
-            Transform child = previous.transform.Find("HorrorInventoryCanvas");
-            if (child != null) Undo.DestroyObjectImmediate(child.gameObject);
-            if (previous.name == "InventoryCanvas_Auto" || previous.name == "HorrorInventoryCanvas_V2")
+            if (previous.name.StartsWith("HorrorInventoryCanvas") || previous.name == "InventoryCanvas_Auto")
                 Undo.DestroyObjectImmediate(previous.gameObject);
-            else
-                Undo.DestroyObjectImmediate(previous);
+            else Undo.DestroyObjectImmediate(previous);
         }
-
         if (player == null)
             player = FindInScene<MonoBehaviour>().Find(b => b != null &&
                 (b.GetType().Name == "FpsController" || b.GetType().Name == "FirstPersonController"));
@@ -52,10 +42,10 @@ public static class HorrorInventorySetup
         SetupEventSystem();
         if (FindInScene<HorrorInventory>().Count == 0)
             Undo.RegisterCreatedObjectUndo(new GameObject("InventorySystem", typeof(HorrorInventory)), "Inventario");
-
+        font = FindFont();
         HorrorInventorySlot slotPrefab = CreateSlotPrefab();
 
-        GameObject canvasGO = new GameObject("HorrorInventoryCanvas_V2",
+        GameObject canvasGO = new GameObject("HorrorInventoryCanvas_V3",
             typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         Undo.RegisterCreatedObjectUndo(canvasGO, "Inventario");
         Canvas canvas = canvasGO.GetComponent<Canvas>();
@@ -63,68 +53,98 @@ public static class HorrorInventorySetup
         canvas.sortingOrder = 100;
         CanvasScaler scaler = canvasGO.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.referenceResolution = new Vector2(1672, 941);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
-        RectTransform root = Box("InventoryRoot", canvasGO.transform, 0, 0, 1, 1, new Color(0.018f, 0.014f, 0.017f, 0.98f));
+        RectTransform root = At("InventoryRoot", canvasGO.transform, 0, 0, 0, 0);
+        Stretch(root);
+        root.gameObject.AddComponent<Image>().color = Color.black;
 
-        // Cabecera
-        TMP_Text title = Text("Title", root, "I N V E N T A R I O", 46, Bone, .035f, .905f, .5f, .975f);
-        title.fontStyle = FontStyles.Bold;
-        TMP_Text page = Text("PageTitle", root, "ARCHIVO COMPLETO", 20, Dim, .55f, .915f, .84f, .96f);
-        page.alignment = TextAlignmentOptions.Right;
-        TMP_Text count = Text("Count", root, "00 / 00", 26, Bone, .85f, .915f, .965f, .96f);
-        count.alignment = TextAlignmentOptions.Right;
-        Box("BloodLine", root, .035f, .898f, .965f, .901f, Blood);
+        // Relleno de bordes: va detrás del Stage
+        RawImage backdrop = At("Backdrop", root, 0, 0, 0, 0).gameObject.AddComponent<RawImage>();
+        Stretch(backdrop.rectTransform);
+        backdrop.texture = Art("placa").texture;
+        backdrop.color = new Color(.85f, .85f, .85f);
+        backdrop.raycastTarget = false;
 
-        // Pestañas horizontales
-        string[] names = { "TODO", "OBJETOS", "PISTAS", "DOCUMENTOS", "CINTAS", "OBJ. CLAVE", "COLECCIONABLES" };
-        Button[] tabs = new Button[names.Length];
-        for (int i = 0; i < names.Length; i++)
+        // Todo se coloca en píxeles de la imagen de referencia
+        RectTransform stage = At("Stage", root, 0, 0, 1672, 941);
+        stage.anchorMin = stage.anchorMax = stage.pivot = new Vector2(.5f, .5f);
+        stage.anchoredPosition = Vector2.zero;
+        Picture("Placa", stage, 0, 0, 1672, 941, Art("placa"));
+        Assign(backdrop.gameObject.AddComponent<HorrorInventoryBackdrop>(), "stage", stage);
+
+        int[,] tabX = { { 123, 395 }, { 401, 596 }, { 601, 861 }, { 866, 1059 }, { 1065, 1301 } };
+        Button[] tabs = new Button[5];
+        Image[] tabIcons = new Image[5];
+        TMP_Text[] tabLabels = new TMP_Text[5];
+        for (int i = 0; i < 5; i++)
         {
-            float x = .035f + i * (.93f / names.Length);
-            tabs[i] = MakeButton("Tab_" + i, root, names[i], x, .83f, x + .93f / names.Length - .004f, .885f);
+            Image back = Picture("Tab" + i, stage, tabX[i, 0], 170, tabX[i, 1], 242, Art("pestana_activa"));
+            tabs[i] = Clickable(back);
+            float width = tabX[i, 1] - tabX[i, 0];
+            tabIcons[i] = Picture("Icon", back.transform, 18, 12, 66, 62, null);
+            tabIcons[i].preserveAspect = true;
+            tabLabels[i] = Label("Label", back.transform, 70, 12, width - 8, 60, 23, Bone, TextAlignmentOptions.Center);
+            tabLabels[i].enableAutoSizing = true;
+            tabLabels[i].fontSizeMin = 14;
+            tabLabels[i].fontSizeMax = 23;
         }
 
-        // Visor 3D
-        RectTransform frame = Box("ViewerFrame", root, .035f, .305f, .625f, .815f, new Color(0.17f, 0.06f, 0.065f));
-        RectTransform view = Rect("Viewer", frame, 0, 0, 1, 1, typeof(RawImage), typeof(RectMask2D));
-        view.offsetMin = new Vector2(2, 2);
-        view.offsetMax = new Vector2(-2, -2);
-        view.GetComponent<RawImage>().color = new Color(0.028f, 0.022f, 0.026f);
-        RectTransform flat = Box("FlatImage", view, .15f, .08f, .85f, .92f, Color.white);
-        flat.GetComponent<Image>().raycastTarget = false;
+        // Cuadrícula 5 x 2 (con margen para el brillo)
+        RectTransform viewport = At("Viewport", stage, 80, 268, 1012, 652);
+        viewport.gameObject.AddComponent<RectMask2D>();
+        viewport.gameObject.AddComponent<Image>().color = Color.clear;
+        RectTransform content = At("Slots", viewport, 0, 0, 932, 384);
+        GridLayoutGroup grid = content.gameObject.AddComponent<GridLayoutGroup>();
+        grid.padding = new RectOffset(10, 10, 10, 10);
+        grid.cellSize = new Vector2(174, 175);
+        grid.spacing = new Vector2(10.5f, 14);
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = 5;
+        content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        ScrollRect scroll = viewport.gameObject.AddComponent<ScrollRect>();
+        scroll.content = content;
+        scroll.viewport = viewport;
+        scroll.horizontal = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 30;
+
+        Image barIcon = Picture("BarIcon", stage, 78, 706, 156, 794, null);
+        barIcon.preserveAspect = true;
+        TMP_Text barName = Label("BarName", stage, 179, 712, 990, 742, 22, Gold, TextAlignmentOptions.Left);
+        TMP_Text barText = Label("BarText", stage, 179, 748, 990, 776, 17, Bone, TextAlignmentOptions.Left);
+        barText.overflowMode = TextOverflowModes.Ellipsis;
+
+        // Panel de examen
+        RectTransform info = At("Info", stage, 0, 0, 1672, 941);
+        TMP_Text itemName = Label("ItemName", info, 1135, 266, 1550, 302, 31, Gold, TextAlignmentOptions.Center);
+        RectTransform view = At("Viewer", info, 1135, 316, 1545, 555);
+        view.gameObject.AddComponent<RawImage>().color = Color.clear;
+        view.gameObject.AddComponent<RectMask2D>();
+        Image flat = Picture("FlatImage", view, 20, 5, 390, 234, null);
+        flat.preserveAspect = true;
+        flat.raycastTarget = false;
         flat.gameObject.SetActive(false);
         HorrorModelViewer viewer = view.gameObject.AddComponent<HorrorModelViewer>();
-        Assign(viewer, "flatImage", flat.GetComponent<Image>());
+        Assign(viewer, "flatImage", flat);
 
-        // Ficha del objeto
-        RectTransform info = Box("Info", root, .64f, .305f, .965f, .815f, Panel);
-        TMP_Text itemName = Text("ItemName", info, "", 32, new Color(0.80f, 0.12f, 0.13f), .06f, .84f, .94f, .98f);
-        itemName.fontStyle = FontStyles.Bold;
-        itemName.enableAutoSizing = true;
-        itemName.fontSizeMin = 20;
-        itemName.fontSizeMax = 32;
-        TMP_Text desc = Text("Description", info, "", 20, Bone, .06f, .60f, .94f, .83f);
-        desc.alignment = TextAlignmentOptions.TopLeft;
+        TMP_Text desc = Label("Description", info, 1153, 576, 1525, 652, 20, Bone, TextAlignmentOptions.TopLeft);
         desc.overflowMode = TextOverflowModes.Ellipsis;
-        Box("Separator", info, .06f, .585f, .94f, .588f, Blood);
-
-        RectTransform loreArea = Box("LoreScroll", info, .06f, .17f, .94f, .565f, Color.clear);
+        RectTransform loreArea = At("LoreScroll", info, 1153, 653, 1525, 678);
         loreArea.gameObject.AddComponent<RectMask2D>();
-        TMP_Text lore = Text("Lore", loreArea, "", 18, Dim, 0, 1, 1, 1);
-        lore.alignment = TextAlignmentOptions.TopLeft;
-        lore.fontStyle = FontStyles.Italic;
-        lore.rectTransform.pivot = new Vector2(.5f, 1);
+        TMP_Text lore = Label("Lore", loreArea, 0, 0, 372, 25, 15, Bone, TextAlignmentOptions.TopLeft);
         lore.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         ScrollRect loreScroll = loreArea.gameObject.AddComponent<ScrollRect>();
-        loreScroll.horizontal = false;
         loreScroll.content = lore.rectTransform;
         loreScroll.viewport = loreArea;
-        loreScroll.movementType = ScrollRect.MovementType.Clamped;
-        loreScroll.scrollSensitivity = 20;
+        loreScroll.horizontal = false;
 
-        Button play = MakeButton("PlayTape", info, "REPRODUCIR CINTA", .06f, .04f, .94f, .14f);
+        Image playBack = Picture("PlayTape", info, 1230, 522, 1450, 552, null);
+        playBack.color = new Color(.2f, .03f, .04f);
+        Button play = Clickable(playBack);
+        TMP_Text playLabel = Label("Label", playBack.transform, 0, 0, 220, 30, 16, Bone, TextAlignmentOptions.Center);
+        playLabel.text = "REPRODUCIR CINTA";
 
         HorrorInventoryInspector inspector = info.gameObject.AddComponent<HorrorInventoryInspector>();
         Assign(inspector, "viewer", viewer);
@@ -133,38 +153,15 @@ public static class HorrorInventorySetup
         Assign(inspector, "itemLore", lore);
         Assign(inspector, "loreScroll", loreScroll);
         Assign(inspector, "playTapeButton", play);
-        Assign(inspector, "playTapeButtonLabel", play.GetComponentInChildren<TMP_Text>());
+        Assign(inspector, "playTapeButtonLabel", playLabel);
 
-        // Tira horizontal de objetos
-        RectTransform strip = Box("ItemStrip", root, .035f, .085f, .965f, .285f, Panel);
-        strip.gameObject.AddComponent<RectMask2D>();
-        RectTransform content = Rect("Slots", strip, 0, 0, 0, 1);
-        content.pivot = new Vector2(0, .5f);
-        HorizontalLayoutGroup layout = content.gameObject.AddComponent<HorizontalLayoutGroup>();
-        layout.padding = new RectOffset(18, 18, 14, 14);
-        layout.spacing = 16;
-        layout.childAlignment = TextAnchor.MiddleLeft;
-        layout.childControlWidth = layout.childControlHeight = false;
-        layout.childForceExpandWidth = layout.childForceExpandHeight = false;
-        content.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-        ScrollRect scroll = strip.gameObject.AddComponent<ScrollRect>();
-        scroll.vertical = false;
-        scroll.content = content;
-        scroll.viewport = strip;
-        scroll.movementType = ScrollRect.MovementType.Clamped;
-        scroll.scrollSensitivity = 40;
-
-        Text("Hint", root, "ARRASTRAR: girar   ·   RUEDA: zoom   ·   CLIC DERECHO: reiniciar vista", 17, Dim,
-            .035f, .022f, .72f, .068f);
-        Button close = MakeButton("Close", root, "CERRAR  [ I ]", .825f, .022f, .965f, .068f);
-
-        // Ambiente (por encima de todo, sin bloquear el ratón)
-        RawImage grain = Overlay("Grain", root);
-        RawImage vignette = Overlay("Vignette", root);
+        Image darkness = Picture("Darkness", root, 0, 0, 0, 0, null);
+        Stretch(darkness.rectTransform);
+        darkness.color = Color.clear;
+        darkness.raycastTarget = false;
         HorrorInventoryAtmosphere atmosphere = root.gameObject.AddComponent<HorrorInventoryAtmosphere>();
-        Assign(atmosphere, "grain", grain);
-        Assign(atmosphere, "vignette", vignette);
-        Assign(atmosphere, "title", title);
+        Assign(atmosphere, "darkness", darkness);
+        Assign(atmosphere, "lore", lore);
 
         HorrorInventoryUI ui = canvasGO.AddComponent<HorrorInventoryUI>();
         Assign(ui, "inventoryRoot", root.gameObject);
@@ -172,122 +169,203 @@ public static class HorrorInventorySetup
         Assign(ui, "slotContainer", content);
         Assign(ui, "slotPrefab", slotPrefab);
         Assign(ui, "slotScroll", scroll);
-        Assign(ui, "pageTitle", page);
-        Assign(ui, "itemCountText", count);
-        Assign(ui, "closeButton", close);
+        // Zonas pulsables sobre las flechas y "ESC Cerrar" ya dibujados
+        Assign(ui, "closeButton", Hotspot("Close", stage, 42, 856, 185, 908));
+        Assign(ui, "prevTab", Hotspot("PrevTab", stage, 58, 184, 100, 232));
+        Assign(ui, "nextTab", Hotspot("NextTab", stage, 1320, 184, 1362, 232));
+        Assign(ui, "prevItem", Hotspot("PrevItem", stage, 1082, 408, 1118, 466));
+        Assign(ui, "nextItem", Hotspot("NextItem", stage, 1558, 408, 1596, 466));
+        Assign(ui, "barIcon", barIcon);
+        Assign(ui, "barName", barName);
+        Assign(ui, "barText", barText);
         Assign(ui, "playerController", player);
         Assign(ui, "uiAudio", uiAudio);
         Assign(ui, "openSound", openSound);
         Assign(ui, "closeSound", closeSound);
-
-        SerializedObject uiSO = new SerializedObject(ui);
-        SerializedProperty list = uiSO.FindProperty("categoryButtons");
-        list.arraySize = tabs.Length;
-        for (int i = 0; i < tabs.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = tabs[i];
-        uiSO.ApplyModifiedProperties();
+        AssignArray(ui, "categoryButtons", tabs);
+        AssignArray(ui, "tabIcons", tabIcons);
+        AssignArray(ui, "tabLabels", tabLabels);
+        AssignArray(ui, "categorySprites", new Object[] {
+            ArtOr("tab_todo", "tab_documentos"), Art("item_linterna"), Art("tab_pistas"), Art("tab_documentos"),
+            Art("tab_cintas"), Art("tab_clave"), Art("tab_coleccionables") });
 
         root.gameObject.SetActive(false);
         Selection.activeGameObject = canvasGO;
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
-
         EditorUtility.DisplayDialog("Inventario creado", player != null
-            ? "Listo. Controlador del jugador conectado: " + player.GetType().Name
-            : "Listo. Arrastra tu script de movimiento/cámara al campo 'Player Controller' de HorrorInventoryCanvas_V2.",
-            "Aceptar");
+            ? "Controlador conectado: " + player.GetType().Name
+            : "Arrastra el script del jugador a 'Player Controller'.", "Aceptar");
     }
 
     [MenuItem("Tools/Horror Inventory/2 - Añadir objetos de prueba")]
-    public static void AddSamples()
+public static void AddSamples()
+{
+    if (EditorApplication.isPlayingOrWillChangePlaymode)
     {
-        List<HorrorInventory> found = FindInScene<HorrorInventory>();
-        if (found.Count == 0) { Debug.LogWarning("Crea primero el inventario (paso 1)."); return; }
-        EnsureFolder();
-
-        HorrorItemData[] samples =
-        {
-            Sample("prueba_llave", "Llave oxidada", HorrorItemCategory.KeyItems, PrimitiveType.Cylinder, new Vector3(.2f, 1, .2f)),
-            Sample("prueba_cinta", "Cinta nº 4", HorrorItemCategory.Tapes, PrimitiveType.Cube, new Vector3(1.6f, 1, .25f)),
-            Sample("prueba_nota", "Nota arrugada", HorrorItemCategory.Clues, null, Vector3.one),
-            Sample("prueba_muneco", "Muñeco sin rostro", HorrorItemCategory.Collectibles, PrimitiveType.Capsule, Vector3.one)
-        };
-
-        SerializedObject so = new SerializedObject(found[0]);
-        SerializedProperty list = so.FindProperty("startingItems");
-        foreach (HorrorItemData sample in samples)
-        {
-            bool exists = false;
-            for (int i = 0; i < list.arraySize; i++)
-                exists |= list.GetArrayElementAtIndex(i).objectReferenceValue == sample;
-            if (exists) continue;
-            list.arraySize++;
-            list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = sample;
-        }
-        so.ApplyModifiedProperties();
-        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        Debug.LogWarning("Sal del modo Play antes de añadir objetos: lo hecho en Play se pierde al parar.");
+        return;
     }
+    List<HorrorInventory> found = FindInScene<HorrorInventory>();
+    if (found.Count == 0) { Debug.LogWarning("Crea primero el inventario (paso 1)."); return; }
 
-    private static HorrorItemData Sample(string id, string name, HorrorItemCategory category,
-        PrimitiveType? shape, Vector3 size)
+    string[,] items = {
+        { "llave", "Llave del Orfanato", "Una llave antigua con el grabado del orfanato. Parece que abre alguna de las habitaciones." },
+        { "oso", "Osito de peluche", "Un osito gastado con un lazo rojo." },
+        { "nota", "Nota arrugada", "La letra apenas se puede leer." },
+        { "cinta", "Cinta de vídeo", "Una cinta sin etiqueta." },
+        { "medallon", "Medallón", "Guarda el retrato de un niño." },
+        { "linterna", "Linterna", "Todavía funciona." },
+        { "panuelo", "Pañuelo manchado", "Las manchas están secas." },
+        { "crucifijo", "Crucifijo", "El metal está frío." },
+        { "fosforos", "Fósforos", "Quedan unos pocos." },
+        { "jeringa", "Jeringa", "Contiene restos oscuros." } };
+
+    HorrorItemData[] assets = new HorrorItemData[items.GetLength(0)];
+    for (int i = 0; i < assets.Length; i++)
     {
-        string path = Folder + "/" + id + ".asset";
+        string path = Folder + "/ref_" + items[i, 0] + ".asset";
         HorrorItemData data = AssetDatabase.LoadAssetAtPath<HorrorItemData>(path);
-        if (data != null) return data;
-
-        data = ScriptableObject.CreateInstance<HorrorItemData>();
-        data.itemId = id;
-        data.displayName = name;
-        data.category = category;
-        data.inspectionText = "Objeto de prueba. Gíralo y acércalo con el ratón.";
-        data.loreText = "«No mires detrás de la puerta cuando se apaguen las luces.»";
-        data.isImportant = category == HorrorItemCategory.KeyItems;
-
-        if (shape.HasValue)
+        if (data == null)
         {
-            GameObject holder = new GameObject(id);
-            GameObject mesh = GameObject.CreatePrimitive(shape.Value);
-            mesh.transform.SetParent(holder.transform, false);
-            mesh.transform.localScale = size;
-            data.inspectionPrefab = PrefabUtility.SaveAsPrefabAsset(holder, Folder + "/" + id + ".prefab");
-            Object.DestroyImmediate(holder);
+            data = ScriptableObject.CreateInstance<HorrorItemData>();
+            data.itemId = "ref_" + items[i, 0];
+            data.displayName = items[i, 1];
+            data.shortDescription = data.inspectionText = items[i, 2];
+            data.loreText = "";
+            data.category = HorrorItemCategory.KeyItems;
+            AssetDatabase.CreateAsset(data, path);
         }
-        AssetDatabase.CreateAsset(data, path);
-        AssetDatabase.SaveAssets();
-        return data;
+        if (data.inventoryIcon == null) data.inventoryIcon = Art("item_" + items[i, 0]);
+        EditorUtility.SetDirty(data);
+        assets[i] = data;
     }
+
+    foreach (HorrorInventory inventory in found)
+    {
+        SerializedObject so = new SerializedObject(inventory);
+        SerializedProperty list = so.FindProperty("startingItems");
+        list.arraySize = assets.Length;
+        for (int i = 0; i < assets.Length; i++)
+            list.GetArrayElementAtIndex(i).objectReferenceValue = assets[i];
+        so.ApplyModifiedProperties();
+    }
+    AssetDatabase.SaveAssets();
+    EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+    EditorUtility.DisplayDialog("Objetos añadidos",
+        assets.Length + " objetos en " + found.Count + " inventario(s). Guarda la escena (Ctrl+S).", "Aceptar");
+}
 
     private static HorrorInventorySlot CreateSlotPrefab()
     {
-        EnsureFolder();
-        GameObject go = new GameObject("InventorySlotHorizontal",
-            typeof(RectTransform), typeof(Image), typeof(Button), typeof(Outline));
-        ((RectTransform)go.transform).sizeDelta = new Vector2(170, 184);
-        Button button = go.GetComponent<Button>();
-        button.targetGraphic = go.GetComponent<Image>();
-        Tint(button, new Color(.72f, .72f, .72f));
-        Outline outline = go.GetComponent<Outline>();
-        outline.effectColor = new Color(.85f, .10f, .12f);
-        outline.effectDistance = new Vector2(4, -4);
-        outline.enabled = false;
+        Image back = Picture("InventorySlotHorizontal", null, 0, 0, 174, 175, Art("casilla"));
+        Transform t = back.transform;
+        Image glow = Picture("Glow", t, -10, -10, 184, 184, Art("seleccion"));
+        glow.raycastTarget = false;
+        Image icon = Picture("Icon", t, 7, 7, 167, 168, null);
+        icon.raycastTarget = false;
+        icon.preserveAspect = true;
+        TMP_Text name = Label("Name", t, 12, 20, 162, 155, 20, Bone, TextAlignmentOptions.Center);
+        Image marker = Picture("NewMarker", t, 104, 8, 166, 28, null);
+        marker.color = new Color(.48f, .035f, .055f);
+        marker.raycastTarget = false;
+        Label("Label", marker.transform, 0, 0, 62, 20, 12, Bone, TextAlignmentOptions.Center).text = "NUEVO";
 
-        RectTransform icon = Box("Icon", go.transform, .1f, .28f, .9f, .93f, Color.white);
-        icon.GetComponent<Image>().raycastTarget = false;
-        TMP_Text name = Text("Name", go.transform, "OBJETO", 16, Bone, .04f, .02f, .96f, .27f);
-        name.alignment = TextAlignmentOptions.Center;
-        name.overflowMode = TextOverflowModes.Ellipsis;
-        RectTransform marker = Box("NewMarker", go.transform, .55f, .84f, .98f, .98f, Blood);
-        marker.GetComponent<Image>().raycastTarget = false;
-        Text("Label", marker, "NUEVO", 12, Bone, 0, 0, 1, 1).alignment = TextAlignmentOptions.Center;
-
-        HorrorInventorySlot slot = go.AddComponent<HorrorInventorySlot>();
-        Assign(slot, "iconImage", icon.GetComponent<Image>());
+        HorrorInventorySlot slot = back.gameObject.AddComponent<HorrorInventorySlot>();
+        Assign(slot, "iconImage", icon);
         Assign(slot, "nameText", name);
         Assign(slot, "newMarker", marker.gameObject);
-        Assign(slot, "backgroundImage", go.GetComponent<Image>());
-        Assign(slot, "selectionOutline", outline);
-
-        GameObject saved = PrefabUtility.SaveAsPrefabAsset(go, Folder + "/InventorySlotHorizontal.prefab");
-        Object.DestroyImmediate(go);
+        Assign(slot, "selectionGlow", glow.gameObject);
+        GameObject saved = PrefabUtility.SaveAsPrefabAsset(back.gameObject, Folder + "/InventorySlotHorizontal.prefab");
+        Object.DestroyImmediate(back.gameObject);
         return saved.GetComponent<HorrorInventorySlot>();
+    }
+
+    private static Sprite Art(string name)
+    {
+        string path = Folder + "/Art/" + name + ".png";
+        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer == null) { Debug.LogError("Falta " + path); return null; }
+        if (importer.textureType != TextureImporterType.Sprite
+            || importer.spriteImportMode != SpriteImportMode.Single
+            || importer.wrapMode != TextureWrapMode.Clamp)
+        {
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+    }
+
+    private static Sprite ArtOr(string name, string fallback) =>
+        AssetImporter.GetAtPath(Folder + "/Art/" + name + ".png") != null ? Art(name) : Art(fallback);
+
+    // Rectángulo en píxeles desde la esquina superior izquierda del padre
+    private static RectTransform At(string name, Transform parent, float left, float top, float right, float bottom)
+    {
+        RectTransform rt = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+        rt.SetParent(parent, false);
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1);
+        rt.anchoredPosition = new Vector2(left, -top);
+        rt.sizeDelta = new Vector2(right - left, bottom - top);
+        return rt;
+    }
+
+    private static void Stretch(RectTransform rt)
+    {
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
+    }
+
+    private static Image Picture(string name, Transform parent, float l, float t, float r, float b, Sprite sprite)
+    {
+        Image image = At(name, parent, l, t, r, b).gameObject.AddComponent<Image>();
+        image.sprite = sprite;
+        return image;
+    }
+
+    private static TMP_Text Label(string name, Transform parent, float l, float t, float r, float b,
+        float size, Color color, TextAlignmentOptions alignment)
+    {
+        TMP_Text text = At(name, parent, l, t, r, b).gameObject.AddComponent<TextMeshProUGUI>();
+        if (font != null) text.font = font;
+        text.fontSize = size;
+        text.color = color;
+        text.alignment = alignment;
+        text.raycastTarget = false;
+        return text;
+    }
+
+    private static Button Clickable(Image image)
+    {
+        Button button = image.gameObject.AddComponent<Button>();
+        button.targetGraphic = image;
+        button.transition = Selectable.Transition.None;
+        button.navigation = new Navigation { mode = Navigation.Mode.None };
+        return button;
+    }
+
+    private static Button Hotspot(string name, Transform parent, float l, float t, float r, float b)
+    {
+        Image image = Picture(name, parent, l, t, r, b, null);
+        image.color = Color.clear;
+        return Clickable(image);
+    }
+
+    private static TMP_FontAsset FindFont()
+    {
+        foreach (string guid in AssetDatabase.FindAssets("t:TMP_FontAsset"))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            if (path.Contains("Garamond") || path.Contains("Cormorant") || path.Contains("Crimson"))
+                return AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
+        }
+        return null;
     }
 
     private static void SetupEventSystem()
@@ -295,7 +373,6 @@ public static class HorrorInventorySetup
         List<EventSystem> systems = FindInScene<EventSystem>();
         GameObject go = systems.Count > 0 ? systems[0].gameObject : new GameObject("EventSystem", typeof(EventSystem));
         if (systems.Count == 0) Undo.RegisterCreatedObjectUndo(go, "EventSystem");
-
         StandaloneInputModule legacy = go.GetComponent<StandaloneInputModule>();
         if (legacy != null) Undo.DestroyObjectImmediate(legacy);
         if (go.GetComponent<InputSystemUIInputModule>() == null) Undo.AddComponent<InputSystemUIInputModule>(go);
@@ -309,79 +386,21 @@ public static class HorrorInventorySetup
         return result;
     }
 
-    private static void EnsureFolder()
-    {
-        if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets", "HorrorInventoryGenerated");
-    }
-
-    private static RectTransform Rect(string name, Transform parent, float x0, float y0, float x1, float y1,
-        params System.Type[] components)
-    {
-        GameObject go = new GameObject(name, typeof(RectTransform));
-        go.transform.SetParent(parent, false);
-        foreach (System.Type type in components) go.AddComponent(type);
-        RectTransform rt = (RectTransform)go.transform;
-        rt.anchorMin = new Vector2(x0, y0);
-        rt.anchorMax = new Vector2(x1, y1);
-        rt.offsetMin = rt.offsetMax = Vector2.zero;
-        return rt;
-    }
-
-    private static RectTransform Box(string name, Transform parent, float x0, float y0, float x1, float y1, Color color)
-    {
-        RectTransform rt = Rect(name, parent, x0, y0, x1, y1, typeof(Image));
-        rt.GetComponent<Image>().color = color;
-        return rt;
-    }
-
-    private static RawImage Overlay(string name, Transform parent)
-    {
-        RawImage image = Rect(name, parent, 0, 0, 1, 1, typeof(RawImage)).GetComponent<RawImage>();
-        image.raycastTarget = false;
-        image.color = Color.clear;
-        return image;
-    }
-
-    private static TMP_Text Text(string name, Transform parent, string value, float size, Color color,
-        float x0, float y0, float x1, float y1)
-    {
-        TMP_Text t = Rect(name, parent, x0, y0, x1, y1, typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
-        t.text = value;
-        t.fontSize = size;
-        t.color = color;
-        t.alignment = TextAlignmentOptions.Left;
-        t.raycastTarget = false;
-        return t;
-    }
-
-    private static Button MakeButton(string name, Transform parent, string label, float x0, float y0, float x1, float y1)
-    {
-        RectTransform rt = Box(name, parent, x0, y0, x1, y1, new Color(0.10f, 0.08f, 0.09f));
-        Button button = rt.gameObject.AddComponent<Button>();
-        button.targetGraphic = rt.GetComponent<Image>();
-        Tint(button, new Color(.8f, .8f, .8f));
-        Text("Label", rt, label, 18, Bone, 0, 0, 1, 1).alignment = TextAlignmentOptions.Center;
-        return button;
-    }
-
-    private static void Tint(Button button, Color normal)
-    {
-        ColorBlock colors = button.colors;
-        colors.normalColor = colors.selectedColor = normal;
-        colors.highlightedColor = Color.white;
-        colors.pressedColor = new Color(.6f, .6f, .6f);
-        colors.colorMultiplier = 1.25f;
-        button.colors = colors;
-        button.navigation = new Navigation { mode = Navigation.Mode.None };
-    }
-
     private static void Assign(Object target, string field, Object value)
     {
         SerializedObject so = new SerializedObject(target);
         SerializedProperty p = so.FindProperty(field);
-        if (p == null) { Debug.LogWarning("No existe el campo " + field + " en " + target.GetType().Name); return; }
+        if (p == null) { Debug.LogWarning("No existe el campo " + field); return; }
         p.objectReferenceValue = value;
         so.ApplyModifiedProperties();
     }
+
+    private static void AssignArray(Object target, string field, Object[] values)
+    {
+        SerializedObject so = new SerializedObject(target);
+        SerializedProperty p = so.FindProperty(field);
+        p.arraySize = values.Length;
+        for (int i = 0; i < values.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+        so.ApplyModifiedProperties();
+    }
 }
-#endif
