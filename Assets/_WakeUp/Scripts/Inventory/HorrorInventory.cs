@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+[DefaultExecutionOrder(-100)]
 public class HorrorInventory : MonoBehaviour
 {
     public static HorrorInventory Instance { get; private set; }

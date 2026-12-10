@@ -9,15 +9,16 @@ public class HorrorInventorySlot : MonoBehaviour, IPointerClickHandler
     [SerializeField] private TMP_Text nameText;
     [SerializeField] private GameObject newMarker;
     [SerializeField] private Image backgroundImage;
+    [SerializeField] private Outline selectionOutline;
 
-    [Header("Horror appearance")]
-    [SerializeField] private Color normalColor = new Color(0.10f, 0.085f, 0.085f, 0.96f);
-    [SerializeField] private Color importantColor = new Color(0.24f, 0.045f, 0.055f, 0.98f);
+    [Header("Apariencia")]
+    [SerializeField] private Color normalColor = new Color(0.12f, 0.10f, 0.10f, 1f);
+    [SerializeField] private Color importantColor = new Color(0.26f, 0.05f, 0.06f, 1f);
 
     private HorrorItemData item;
     private HorrorInventoryUI owner;
 
-    public void Bind(HorrorItemData data, HorrorInventoryUI inventoryUI, bool isNew)
+    public void Bind(HorrorItemData data, HorrorInventoryUI inventoryUI, bool isNew, bool selected)
     {
         item = data;
         owner = inventoryUI;
@@ -29,15 +30,10 @@ public class HorrorInventorySlot : MonoBehaviour, IPointerClickHandler
             iconImage.preserveAspect = true;
         }
 
-        if (nameText != null)
-        {
-            nameText.text = data.displayName;
-            nameText.color = new Color(0.82f, 0.78f, 0.73f, 1f);
-        }
-
+        if (nameText != null) nameText.text = data.displayName;
         if (newMarker != null) newMarker.SetActive(isNew);
-        if (backgroundImage != null)
-            backgroundImage.color = data.isImportant ? importantColor : normalColor;
+        if (backgroundImage != null) backgroundImage.color = data.isImportant ? importantColor : normalColor;
+        if (selectionOutline != null) selectionOutline.enabled = selected;
     }
 
     public void OnPointerClick(PointerEventData eventData)
