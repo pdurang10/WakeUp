@@ -33,4 +33,6 @@ public class HorrorItemData : ScriptableObject
     [Header("Optional")]
     public AudioClip tapeAudio;
     public bool isImportant;
+    [Tooltip("Solo para piedras y similares: prefab que se lanza al pulsar F.")]
+    public GameObject throwPrefab;
 }
