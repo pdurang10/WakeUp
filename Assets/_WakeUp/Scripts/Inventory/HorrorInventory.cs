@@ -23,6 +23,7 @@ public class HorrorInventory : MonoBehaviour
         }
 
         Instance = this;
+        HorrorEquippedHUD.Ensure();
         items.Clear();
 
         foreach (HorrorItemData item in startingItems)

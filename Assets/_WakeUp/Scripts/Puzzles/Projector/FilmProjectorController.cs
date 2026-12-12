@@ -1,9 +1,10 @@
-
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Video;
 
 /// <summary>
 /// Controla la reproducción de cintas del proyector.
+/// Se usa la cinta seleccionada en el inventario: F reproduce o detiene.
 /// Utiliza el ProjectorBeam existente.
 /// Ponlo en FilmProjector.
 /// </summary>
@@ -24,14 +25,16 @@ public class FilmProjectorController : MonoBehaviour
     [Range(0f, 0.2f)]
     public float flicker = 0.06f;
 
+    static FilmProjectorController lookedAt;
+    static int usedFrame = -1;
+
     VideoPlayer vp;
     AudioSource audioSrc;
     RenderTexture rt;
     Material screenMat;
 
-    FilmTape current;
-    int tapeIndex;
     bool playing;
+    bool pausedByGame;
     bool promptShown;
     float baseIntensity;
 
@@ -39,6 +42,20 @@ public class FilmProjectorController : MonoBehaviour
     Color origBaseColor = Color.white;
     bool origEmission;
     Color origEmissionColor = Color.black;
+
+    /// <summary>True si ahora mismo la tecla F le corresponde al proyector.</summary>
+    public static bool Handles(HorrorItemData selected) =>
+        usedFrame == Time.frameCount ||
+        (lookedAt != null && (lookedAt.playing || FindTape(selected) != null));
+
+    // La cinta recogida cuya ficha es el objeto seleccionado.
+    static FilmTape FindTape(HorrorItemData selected)
+    {
+        if (selected == null) return null;
+        foreach (FilmTape tape in TapeInventory.Tapes)
+            if (tape.ficha == selected) return tape;
+        return null;
+    }
 
     void Awake()
     {
@@ -96,6 +113,23 @@ public class FilmProjectorController : MonoBehaviour
 
     void Update()
     {
+        // El vídeo no obedece a Time.timeScale: se pausa a mano con el inventario o cualquier pausa.
+        if (playing)
+        {
+            bool gamePaused = Time.timeScale == 0f;
+
+            if (gamePaused && !pausedByGame)
+            {
+                vp.Pause();
+                pausedByGame = true;
+            }
+            else if (!gamePaused && pausedByGame)
+            {
+                vp.Play();
+                pausedByGame = false;
+            }
+        }
+
         if (playing && projectorLight != null && flicker > 0f)
         {
             projectorLight.intensity = baseIntensity *
@@ -104,9 +138,9 @@ public class FilmProjectorController : MonoBehaviour
         }
 
         var cam = Camera.main;
-        if (cam == null) return;
 
-        bool lookingAtThis = Physics.Raycast(
+        // Con el juego en pausa (inventario abierto) no se interactúa.
+        bool lookingAtThis = Time.timeScale > 0f && cam != null && Physics.Raycast(
             cam.transform.position,
             cam.transform.forward,
             out RaycastHit hit,
@@ -115,45 +149,50 @@ public class FilmProjectorController : MonoBehaviour
 
         if (!lookingAtThis)
         {
-            if (promptShown)
-            {
-                InteractionPrompt.Hide(this);
-                promptShown = false;
-            }
+            ClearPrompt();
             return;
         }
 
-        var tapes = TapeInventory.Tapes;
-
-        if (tapes.Count > 0)
-            tapeIndex = Mathf.Clamp(tapeIndex, 0, tapes.Count - 1);
+        lookedAt = this;
+        FilmTape selected = FindTape(HorrorEquippedHUD.Selected);
 
         string msg;
 
         if (playing)
-            msg = "E: Detener proyección";
-        else if (tapes.Count == 0)
+            msg = "F: Detener proyección";
+        else if (selected != null)
+            msg = $"F: Reproducir cinta \"{selected.tapeName}\"";
+        else if (TapeInventory.Tapes.Count == 0)
             msg = "Necesitas una cinta";
         else
-        {
-            msg = $"E: Reproducir cinta \"{tapes[tapeIndex].tapeName}\"";
-
-            if (tapes.Count > 1)
-                msg += "   (Q: cambiar cinta)";
-        }
+            msg = "Selecciona una cinta en el inventario";
 
         InteractionPrompt.Show(this, msg);
         promptShown = true;
 
-        if (!playing && tapes.Count > 1 && GameInput.NextTape())
-            tapeIndex = (tapeIndex + 1) % tapes.Count;
-
-        if (GameInput.Interact())
+        if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
         {
             if (playing)
+            {
+                usedFrame = Time.frameCount;
                 StopProjection();
-            else if (tapes.Count > 0)
-                StartProjection(tapes[tapeIndex]);
+            }
+            else if (selected != null)
+            {
+                usedFrame = Time.frameCount;
+                StartProjection(selected);
+            }
+        }
+    }
+
+    void ClearPrompt()
+    {
+        if (lookedAt == this) lookedAt = null;
+
+        if (promptShown)
+        {
+            InteractionPrompt.Hide(this);
+            promptShown = false;
         }
     }
 
@@ -165,8 +204,6 @@ public class FilmProjectorController : MonoBehaviour
             return;
         }
 
-        current = tape;
-
         if (rt != null)
             rt.Release();
 
@@ -176,7 +213,7 @@ public class FilmProjectorController : MonoBehaviour
         rt = new RenderTexture(videoWidth, videoHeight, 0);
 
         rt.Create();
-        
+
         float videoAspect = (float)videoWidth / videoHeight;
         float screenAspect = 5.453f / 3.766f;
 
@@ -187,7 +224,7 @@ public class FilmProjectorController : MonoBehaviour
             scaleX = screenAspect / videoAspect;
         else
             scaleY = videoAspect / screenAspect;
-        
+
         Vector2 textureScale = new Vector2(scaleX, scaleY);
         Vector2 textureOffset = new Vector2(
             (1f - scaleX) / 2f,
@@ -236,6 +273,7 @@ public class FilmProjectorController : MonoBehaviour
         if (!playing) return;
 
         playing = false;
+        pausedByGame = false;
         vp.Stop();
 
         SetTex("_BaseMap", origBase);
@@ -260,8 +298,6 @@ public class FilmProjectorController : MonoBehaviour
         if (projectorBeam != null)
             projectorBeam.beamOn = false;
 
-        current = null;
-
         if (rt != null)
         {
             rt.Release();
@@ -278,7 +314,7 @@ public class FilmProjectorController : MonoBehaviour
 
     void OnDisable()
     {
-        InteractionPrompt.Hide(this);
+        ClearPrompt();
 
         if (playing)
             StopProjection();

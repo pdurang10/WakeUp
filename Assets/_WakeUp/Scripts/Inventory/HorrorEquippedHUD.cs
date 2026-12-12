@@ -19,18 +19,26 @@ public class HorrorEquippedHUD : MonoBehaviour
 
     public static HorrorItemData Selected => instance != null ? instance.item : null;
 
-    public static void Equip(HorrorItemData data, TMP_FontAsset font)
+    /// <summary>Crea la casilla si todavía no existe (la llama HorrorInventory al empezar).</summary>
+    public static void Ensure(TMP_FontAsset font = null)
     {
         if (instance == null)
         {
             instance = new GameObject("HorrorEquippedHUD").AddComponent<HorrorEquippedHUD>();
             instance.Build(font);
         }
+        else if (font != null)
+        {
+            instance.nameText.font = font;
+            instance.prompt.font = font;
+        }
+    }
+
+    public static void Equip(HorrorItemData data, TMP_FontAsset font)
+    {
+        Ensure(font);
         instance.item = data;
         instance.messageUntil = 0f;
-        instance.icon.sprite = data.inventoryIcon;
-        instance.icon.enabled = data.inventoryIcon != null;
-        instance.nameText.text = data.inventoryIcon == null ? data.displayName : "";
     }
 
     private void Build(TMP_FontAsset font)
@@ -59,18 +67,30 @@ public class HorrorEquippedHUD : MonoBehaviour
 
     private void Update()
     {
-        // Se oculta con el inventario o cualquier pausa, y si ya no tienes el objeto.
+        // Si ya no tienes el objeto, la casilla queda vacía.
         if (item != null && HorrorInventory.Instance != null && !HorrorInventory.Instance.HasItem(item.itemId))
             item = null;
 
-        bool visible = item != null && Time.timeScale > 0f;
+        // La casilla se ve siempre, salvo con el inventario abierto o en pausa.
+        bool visible = Time.timeScale > 0f;
         box.SetActive(visible);
+
+        bool hasIcon = item != null && item.inventoryIcon != null;
+        icon.sprite = hasIcon ? item.inventoryIcon : null;
+        icon.enabled = hasIcon;
+        nameText.text = item != null && !hasIcon ? item.displayName : "";
+        if (item == null)
+        {
+            prompt.text = "";
+            return;
+        }
 
         // Objetos, cintas y llaves son usables; notas, documentos y coleccionables no.
         bool usable = visible && (item.category == HorrorItemCategory.Objects ||
             item.category == HorrorItemCategory.Tapes || item.category == HorrorItemCategory.KeyItems ||
             HorrorItemReceiver.IsUsable(item));
-        if (!usable)
+        // Mirando al proyector con una cinta, el aviso y la tecla F son cosa suya.
+        if (!usable || FilmProjectorController.Handles(item))
         {
             prompt.text = "";
             return;
