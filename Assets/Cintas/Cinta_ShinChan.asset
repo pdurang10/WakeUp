@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b9df1f97775d7c948ad9c0fe0b6e806e, type: 3}
   m_Name: Cinta_ShinChan
   m_EditorClassIdentifier: Assembly-CSharp::FilmTape
-  tapeName: Segunda Pelicula
+  tapeName: ShinChan
   video: {fileID: 32900000, guid: 5bc2dab5740f1f4429b734801eff3085, type: 3}
   volume: 1
   ficha: {fileID: 11400000, guid: de4c082f1cfa79e46beccb5d06220062, type: 2}
