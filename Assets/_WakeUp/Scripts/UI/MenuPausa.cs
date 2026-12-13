@@ -49,6 +49,9 @@ public class MenuPausa : MonoBehaviour
     public NavMeshAgent monstruo;
 
     private bool juegoPausado = false;
+    private SaludJugador saludJugador;
+
+    private bool JugadorMuerto => saludJugador != null && saludJugador.EstaMuerto;
     private Coroutine rutinaAviso;
 
     class EntradaPuerta
@@ -75,6 +78,10 @@ public class MenuPausa : MonoBehaviour
     {
         // Se registran aquí, antes de que DoorPivot mueva las puertas en su Start.
         RegistrarPuertas();
+        if (controladorJugador != null)
+            saludJugador = controladorJugador.GetComponentInParent<SaludJugador>();
+        if (saludJugador == null)
+            saludJugador = FindFirstObjectByType<SaludJugador>();
     }
 
     void Start()
@@ -104,6 +111,8 @@ public class MenuPausa : MonoBehaviour
 
     void Update()
     {
+        if (JugadorMuerto) return;
+
         if (Keyboard.current == null)
             return;
 
@@ -131,6 +140,8 @@ public class MenuPausa : MonoBehaviour
 
     public void Pausar()
     {
+        if (JugadorMuerto) return;
+
         panelPausa.SetActive(true);
         ActualizarBotonCargar();
 
@@ -156,6 +167,8 @@ public class MenuPausa : MonoBehaviour
 
     public void Continuar()
     {
+        if (JugadorMuerto) return;
+
         panelPausa.SetActive(false);
         if (panelOpciones != null) panelOpciones.SetActive(false);
         if (panelConfirmarSalir != null) panelConfirmarSalir.SetActive(false);

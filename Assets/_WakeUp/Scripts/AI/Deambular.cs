@@ -155,6 +155,10 @@ public class Deambular : MonoBehaviour
     [Tooltip("Tiempo desde el inicio del ataque normal hasta el segundo golpe.")]
     public float retrasoSegundoGolpe = 2.2f;
     public SonidosMonstruo sonidosMonstruo;
+    [Min(0)] public int danoNormal = 25;
+    [Min(0)] public int danoCritico = 40;
+    [Tooltip("Segundos entre el inicio del sonido de impacto y la comprobación del daño. No modifica el audio.")]
+    [Min(0f)] public float retrasoAplicacionDano = 0.25f;
     [Tooltip("Segundos de pausa después de un ataque antes de poder atacar otra vez.")]
     public float pausaEntreAtaques = 1.5f;
     [Header("Ataque alternativo")]
@@ -272,6 +276,8 @@ public class Deambular : MonoBehaviour
     bool atacando;
     bool golpeDado;
     bool segundoGolpeDado;
+    bool primerDanoPendiente, segundoDanoPendiente;
+    float momentoPrimerDano, momentoSegundoDano;
     bool ataqueCriticoActual;
     float retrasoSegundoGolpeActual;
     float tiempoAtaqueRestante;
@@ -385,12 +391,23 @@ public class Deambular : MonoBehaviour
             if (!golpeDado && tiempoDesdeAtaque >= retrasoGolpeActual)
             {
                 golpeDado = true;
-                ComprobarImpacto();
+                ComprobarImpacto(false);
             }
             if (!ataqueCriticoActual && !segundoGolpeDado && tiempoDesdeAtaque >= retrasoSegundoGolpeActual)
             {
                 segundoGolpeDado = true;
-                ComprobarImpacto();
+                ComprobarImpacto(true);
+            }
+
+            if (primerDanoPendiente && tiempoDesdeAtaque >= momentoPrimerDano)
+            {
+                primerDanoPendiente = false;
+                AplicarDanoImpacto();
+            }
+            if (segundoDanoPendiente && tiempoDesdeAtaque >= momentoSegundoDano)
+            {
+                segundoDanoPendiente = false;
+                AplicarDanoImpacto();
             }
 
             if (tiempoAtaqueRestante <= 0f)
@@ -1206,6 +1223,7 @@ public class Deambular : MonoBehaviour
         atacando = true;
         golpeDado = false;
         segundoGolpeDado = false;
+        primerDanoPendiente = segundoDanoPendiente = false;
         bool alternativo = animator != null && !string.IsNullOrEmpty(estadoAtaqueAlternativo)
             && animator.HasState(0, Animator.StringToHash(estadoAtaqueAlternativo))
             && rng.NextDouble() < probabilidadAtaqueAlternativo;
@@ -1235,10 +1253,31 @@ public class Deambular : MonoBehaviour
         }
     }
 
-    void ComprobarImpacto()
+    void ComprobarImpacto(bool segundo)
     {
         if (!JugadorAlAlcance(1f, true) || !JugadorFrenteAlAtaque()) return;
         if (sonidosMonstruo != null) sonidosMonstruo.ReproducirImpacto(ataqueCriticoActual);
+
+        // El daño se comprueba después, sin cambiar el instante del sonido.
+        // No se arrastra un impacto pendiente al siguiente ataque.
+        float momento = tiempoDesdeAtaque + Mathf.Min(Mathf.Max(0f, retrasoAplicacionDano), Mathf.Max(0f, tiempoAtaqueRestante));
+        if (segundo)
+        {
+            segundoDanoPendiente = true;
+            momentoSegundoDano = momento;
+        }
+        else
+        {
+            primerDanoPendiente = true;
+            momentoPrimerDano = momento;
+        }
+    }
+
+    void AplicarDanoImpacto()
+    {
+        if (!JugadorAlAlcance(1f, true) || !JugadorFrenteAlAtaque()) return;
+        SaludJugador salud = jugador.GetComponentInParent<SaludJugador>();
+        if (salud != null) salud.RecibirDano(ataqueCriticoActual ? danoCritico : danoNormal);
         alAtacarJugador?.Invoke();
     }
 
