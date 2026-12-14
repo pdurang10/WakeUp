@@ -6,6 +6,7 @@ public class MesaPuzzle : MonoBehaviour
 {
     public Transform puntoCamara;
     public GraphicRaycaster raycaster;
+    public GameObject jugador;
     public MonoBehaviour[] bloquear;
     public float duracion = 0.8f;
 
@@ -18,6 +19,9 @@ public class MesaPuzzle : MonoBehaviour
     {
         cam = Camera.main;
         raycaster.enabled = false;
+
+        if ((bloquear == null || bloquear.Length == 0) && jugador != null)
+            bloquear = jugador.GetComponents<MonoBehaviour>();
     }
 
     public void Abrir()
