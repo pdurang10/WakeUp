@@ -15,12 +15,13 @@ MonoBehaviour:
   itemId: cinta_01
   displayName: Cinta
   category: 4
-  shortDescription: Cinta misteriosa
+  shortDescription: Cinta misteriosa.
   inventoryIcon: {fileID: 21300000, guid: 023250627b034984bb12dcafc52dd3de, type: 3}
-  inspectionText: Cinta Capitulo Shin Chan
+  inspectionText: Cinta Capitulo Shin Chan.
   loreText: "A alg\xFAn ni\xF1o se le tuvo que olvidar esta cinta con una gran serie infantil."
-  inspectionPrefab: {fileID: 6617006270407774218, guid: 0a1788b4c9241484990df9715f573dfc, type: 3}
+  inspectionPrefab: {fileID: 7693502533010704513, guid: 38369212fc8fbd34b86260d21afdce32, type: 3}
   inspectionScale: 1
   inspectionRotationOffset: {x: 0, y: 0, z: 0}
   tapeAudio: {fileID: 0}
   isImportant: 0
+  throwPrefab: {fileID: 0}

@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HorrorItemData
   itemId: Cinta_03
   displayName: Cinta Memes
-  category: 1
-  shortDescription: 'Cinta nostalgica '
+  category: 4
+  shortDescription: 'Cinta nostalgica. '
   inventoryIcon: {fileID: 21300000, guid: 023250627b034984bb12dcafc52dd3de, type: 3}
-  inspectionText: Cinta de memes
-  loreText: "Cuenta la leyenda que en esta cinta est\xE1 recogida la videoteca de algunos de los mejores memes espa\xF1oles. "
-  inspectionPrefab: {fileID: 6617006270407774218, guid: 0a1788b4c9241484990df9715f573dfc, type: 3}
+  inspectionText: Cinta de memes.
+  loreText: "Cuenta la leyenda que en esta cinta est\xE1n recopilados algunos de los mejores memes espa\xF1oles. "
+  inspectionPrefab: {fileID: 8883067680964190238, guid: 588b97c50aeed574489a1d768e3018cf, type: 3}
   inspectionScale: 1
   inspectionRotationOffset: {x: 0, y: 0, z: 0}
   tapeAudio: {fileID: 0}

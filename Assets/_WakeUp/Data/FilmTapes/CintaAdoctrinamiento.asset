@@ -15,11 +15,11 @@ MonoBehaviour:
   itemId: Cinta_02
   displayName: Cinta antigua
   category: 4
-  shortDescription: "Cinta con s\xEDmbolo llamativo"
+  shortDescription: "Cinta con s\xEDmbolo llamativo."
   inventoryIcon: {fileID: 21300000, guid: 023250627b034984bb12dcafc52dd3de, type: 3}
-  inspectionText: Cinta de adoctrinamiento
+  inspectionText: Cinta de adoctrinamiento.
   loreText: "Cinta con s\xEDmbolo llamativo encontrada en el aula. Tiene escrito en ella \"Espa\xF1a ser\xE1 solo de los Espa\xF1oles\". "
-  inspectionPrefab: {fileID: 6617006270407774218, guid: 0a1788b4c9241484990df9715f573dfc, type: 3}
+  inspectionPrefab: {fileID: 6654574457087048282, guid: 8ae41df127e903644991f84d07fb5bcf, type: 3}
   inspectionScale: 1
   inspectionRotationOffset: {x: 0, y: 0, z: 0}
   tapeAudio: {fileID: 0}
