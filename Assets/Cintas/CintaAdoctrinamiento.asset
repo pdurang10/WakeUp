@@ -10,8 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b9df1f97775d7c948ad9c0fe0b6e806e, type: 3}
-  m_Name: Cinta_prueba
+  m_Name: CintaAdoctrinamiento
   m_EditorClassIdentifier: Assembly-CSharp::FilmTape
-  tapeName: Cinta
-  video: {fileID: 32900000, guid: 43f28ab3285aca14080e14a8762d74fc, type: 3}
+  tapeName: Cinta Adoctrinamiento
+  video: {fileID: 32900000, guid: a87e6af00e47c854386027583716d4b8, type: 3}
   volume: 1
+  ficha: {fileID: 11400000, guid: c2e7ee3ea631b7f469cfa61bac99b6da, type: 2}
