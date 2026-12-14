@@ -6,7 +6,7 @@
 ![Lenguaje](https://img.shields.io/badge/Lenguaje-C%23-blue)
 ![Plataforma](https://img.shields.io/badge/Plataforma-PC-lightgrey)
 
-## 📖 Descripción
+## Descripción
 
 **WakeUp** es un videojuego de terror y supervivencia en primera persona desarrollado por un equipo de cuatro estudiantes de segundo curso del Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Multiplataforma (DAM), como parte de la asignatura Proyecto Intermodular.
 
@@ -14,7 +14,7 @@ El jugador deberá explorar las instalaciones de un antiguo orfanato abandonado,
 
 La oscuridad, el sonido y la exploración son elementos fundamentales de la experiencia. La criatura es ciega, pero posee una gran sensibilidad auditiva, por lo que cualquier ruido puede revelar la posición del jugador.
 
-## 🎮 Controles
+## Controles
 
 | Tecla | Acción |
 |---|---|
@@ -24,6 +24,7 @@ La oscuridad, el sonido y la exploración son elementos fundamentales de la expe
 | Ctrl izquierdo | Agacharse |
 | Espacio | Saltar |
 | E | Interactuar |
+| I | Inventario |
 | ESC | Menú de pausa |
 
 ## 🧩 Características principales
@@ -45,7 +46,7 @@ La oscuridad, el sonido y la exploración son elementos fundamentales de la expe
 - Menú principal, menú de pausa y pantalla de muerte.
 - Configuración de volumen, sensibilidad del ratón y brillo.
 
-## 👹 Inteligencia artificial
+## Inteligencia artificial
 
 El enemigo principal de WakeUp es una criatura ciega capaz de detectar los sonidos generados por el jugador.
 
@@ -60,7 +61,7 @@ Su comportamiento se divide en diferentes estados:
 
 El jugador deberá controlar sus movimientos y evitar generar ruido innecesario para aumentar sus posibilidades de supervivencia.
 
-## 🔊 Sistema de sonido
+## Sistema de sonido
 
 El sonido desempeña un papel fundamental tanto en la ambientación como en las mecánicas del videojuego.
 
@@ -72,7 +73,7 @@ El sonido desempeña un papel fundamental tanto en la ambientación como en las 
 - Audio posicional en tres dimensiones.
 - Atenuación y filtrado del sonido mediante obstáculos.
 
-## 🛠️ Tecnologías utilizadas
+## Tecnologías utilizadas
 
 | Tecnología | Uso |
 |---|---|
@@ -86,45 +87,6 @@ El sonido desempeña un papel fundamental tanto en la ambientación como en las 
 | Git y GitHub | Control de versiones |
 | UnityYAMLMerge | Resolución de conflictos de escenas y prefabs |
 | Trello | Organización y planificación del proyecto |
-
-## 📂 Estructura del proyecto
-
-```text
-WakeUp/
-├── Assets/
-│   ├── _WakeUp/
-│   │   ├── Animations/
-│   │   ├── Audio/
-│   │   ├── Data/
-│   │   ├── Fonts/
-│   │   ├── Images/
-│   │   ├── Materials/
-│   │   ├── Models/
-│   │   ├── Prefabs/
-│   │   ├── Scenes/
-│   │   ├── Scripts/
-│   │   └── Textures/
-│   └── ThirdParty/
-├── Packages/
-├── ProjectSettings/
-├── doc/
-└── README.md
-```
-
-## 🚀 Instalación y ejecución
-
-1. Clonar el repositorio:
-
-   ```bash
-   git clone https://github.com/pdurang10/WakeUp.git
-   ```
-
-2. Abrir Unity Hub.
-3. Añadir la carpeta del proyecto.
-4. Abrir el proyecto con Unity 6000.6.0f1.
-5. Esperar a que Unity importe los recursos.
-6. Abrir la escena `MenuPrincipal`.
-7. Pulsar el botón Play para iniciar el videojuego.
 
 ## 📋 Estado del desarrollo
 
@@ -145,7 +107,3 @@ Proyecto desarrollado por cuatro estudiantes de segundo curso de Desarrollo de A
 WakeUp utiliza recursos propios y recursos de terceros empleados durante el desarrollo del videojuego, sujetos a sus respectivas licencias.
 
 Este proyecto ha sido desarrollado con fines académicos y educativos.
-
----
-
-**WakeUp — El silencio puede ser tu única salvación.**
