@@ -27,7 +27,7 @@ La oscuridad, el sonido y la exploración son elementos fundamentales de la expe
 | I | Inventario |
 | ESC | Menú de pausa |
 
-## 🧩 Características principales
+## Características principales
 
 - Exploración en primera persona.
 - Ambientación de terror en un orfanato abandonado.
@@ -88,13 +88,13 @@ El sonido desempeña un papel fundamental tanto en la ambientación como en las 
 | UnityYAMLMerge | Resolución de conflictos de escenas y prefabs |
 | Trello | Organización y planificación del proyecto |
 
-## 📋 Estado del desarrollo
+## Estado del desarrollo
 
 El proyecto se encuentra actualmente en desarrollo activo.
 
 Se están implementando nuevas mecánicas, ampliando el contenido jugable, corrigiendo errores y mejorando la experiencia general del jugador.
 
-## 👥 Equipo de desarrollo
+## Equipo de desarrollo
 
 Proyecto desarrollado por cuatro estudiantes de segundo curso de Desarrollo de Aplicaciones Multiplataforma (DAM).
 
@@ -102,7 +102,7 @@ Proyecto desarrollado por cuatro estudiantes de segundo curso de Desarrollo de A
 - Asignatura: Proyecto Intermodular.
 - Tipo de proyecto: Videojuego de terror y supervivencia.
 
-## 📜 Créditos
+## Créditos
 
 WakeUp utiliza recursos propios y recursos de terceros empleados durante el desarrollo del videojuego, sujetos a sus respectivas licencias.
 
