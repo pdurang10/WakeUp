@@ -1,54 +1,73 @@
+
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class ActivadorMesa : MonoBehaviour
 {
     public MesaPuzzle mesa;
-    public GameObject aviso;      // el texto "Pulsa E para examinar" (opcional)
-    bool dentro;
+    public GameObject aviso;
+
+    private bool dentro;
+    private bool puzzleAbierto;
 
     void Start()
     {
-        if (aviso != null) aviso.SetActive(false);
+        if (aviso != null)
+            aviso.SetActive(false);
     }
 
     void OnTriggerEnter(Collider o)
     {
         if (!o.CompareTag("Player")) return;
+
         dentro = true;
-        Debug.Log("ZonaMesa: jugador dentro");
-        if (aviso != null) aviso.SetActive(true);
+
+        if (aviso != null && !puzzleAbierto)
+            aviso.SetActive(true);
     }
 
     void OnTriggerExit(Collider o)
     {
         if (!o.CompareTag("Player")) return;
+
         dentro = false;
-        Debug.Log("ZonaMesa: jugador fuera");
-        if (aviso != null) aviso.SetActive(false);
+
+        if (aviso != null)
+            aviso.SetActive(false);
     }
 
     void Update()
     {
-        if (!dentro || !PulsadoE()) return;
-        Debug.Log("ZonaMesa: pulsada la E");
-        if (aviso != null) aviso.SetActive(false);
+        if (!dentro || Keyboard.current == null ||
+            !Keyboard.current.eKey.wasPressedThisFrame)
+            return;
+
+        if (puzzleAbierto)
+        {
+            mesa.Cerrar();
+            puzzleAbierto = false;
+
+            if (aviso != null)
+                aviso.SetActive(true);
+
+            return;
+        }
+
         mesa.Abrir();
+        puzzleAbierto = true;
+
+        if (aviso != null)
+            aviso.SetActive(false);
     }
 
-    public void Desactivar()      // para llamarlo al resolver el puzzle
+    public void Desactivar()
     {
         dentro = false;
-        if (aviso != null) aviso.SetActive(false);
-        enabled = false;
-    }
+        puzzleAbierto = false;
 
-    bool PulsadoE()
-    {
-#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
-        return UnityEngine.InputSystem.Keyboard.current != null
-            && UnityEngine.InputSystem.Keyboard.current.eKey.wasPressedThisFrame;
-#else
-        return Input.GetKeyDown(KeyCode.E);
-#endif
+        if (aviso != null)
+            aviso.SetActive(false);
+
+        enabled = false;
     }
 }
