@@ -6351,10 +6351,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 413340339}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 405, y: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &48280402
 MonoBehaviour:
@@ -55920,7 +55920,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 405, y: 10}
+  m_SizeDelta: {x: 405, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &413340340
 MonoBehaviour:
@@ -65851,7 +65851,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 932, y: 6}
+  m_SizeDelta: {x: 932, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &493328198
 MonoBehaviour:
@@ -91057,7 +91057,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c6bd4c11c0d76642bcf300c02df5662, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HorrorInventory
-  startingItems: []
 --- !u!114 &621939579
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -103852,7 +103851,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &710106235
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -172187,7 +172186,7 @@ RectTransform:
   m_Father: {fileID: 151825967}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
@@ -193510,10 +193509,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 413340339}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 405, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1282391257
 MonoBehaviour:
