@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: collectible_potato_001
   displayName: Figura Mr. Potato
   category: 6
-  shortDescription: "Una figura de colecci\xF3n."
+  shortDescription: Figura desmontable.
   inventoryIcon: {fileID: 21300000, guid: 2fba83aabe4e50a40bd0a2aa9dd58a80, type: 3}
   inspectionText: Juguete especial.
   loreText: "Con este juguete pod\xEDas pasar horas cambiandolo de estilos que nunca te acabar\xEDas aburriendo."

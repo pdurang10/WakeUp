@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0514d6abfb43e104293003ab1be7ecd3, type: 3}
+  m_Name: FichaMortadeloFilemon
+  m_EditorClassIdentifier: Assembly-CSharp::HorrorItemData
+  itemId: Cinta_05
+  displayName: Cinta Mortadelo y Filemon
+  category: 4
+  shortDescription: 'Cinta conmemorativa. '
+  inventoryIcon: {fileID: 21300000, guid: 023250627b034984bb12dcafc52dd3de, type: 3}
+  inspectionText: Cinta de pelicula infantil.
+  loreText: "En esta cinta est\xE1 recogida una de las mejores pel\xEDculas que se han podido hacer con los personajes del gran Francisco Iba\xF1ez. "
+  inspectionPrefab: {fileID: 7698544640342570717, guid: 1e1be8d18c9af6f45b463e3f7bbc43cd, type: 3}
+  inspectionScale: 1
+  inspectionRotationOffset: {x: 0, y: 0, z: 0}
+  tapeAudio: {fileID: 0}
+  isImportant: 0
+  throwPrefab: {fileID: 0}

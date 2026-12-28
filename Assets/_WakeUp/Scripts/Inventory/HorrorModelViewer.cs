@@ -93,8 +93,9 @@ public class HorrorModelViewer : MonoBehaviour, IDragHandler, IScrollHandler, IP
         model.transform.localPosition = Vector3.zero;
         model.transform.localRotation = Quaternion.identity;
 
-        // El objeto del visor es decorativo: sin física ni lógica.
-        foreach (MonoBehaviour b in model.GetComponentsInChildren<MonoBehaviour>(true)) b.enabled = false;
+        // El objeto del visor es decorativo: sin física ni lógica, salvo los efectos.
+        foreach (MonoBehaviour b in model.GetComponentsInChildren<MonoBehaviour>(true))
+            if (!(b is DjMusicFx)) b.enabled = false;
         foreach (Collider c in model.GetComponentsInChildren<Collider>(true)) c.enabled = false;
         foreach (Rigidbody r in model.GetComponentsInChildren<Rigidbody>(true)) r.isKinematic = true;
         foreach (Animator a in model.GetComponentsInChildren<Animator>(true)) a.updateMode = AnimatorUpdateMode.UnscaledTime;
@@ -160,6 +161,18 @@ public class HorrorModelViewer : MonoBehaviour, IDragHandler, IScrollHandler, IP
         {
             flatImage.rectTransform.localScale = Vector3.one;
             flatImage.rectTransform.anchoredPosition = Vector2.zero;
+        }
+    }
+
+    // Anima el modelo aunque el juego esté en pausa (recogida e inventario)
+    private void Update()
+    {
+        if (pivot == null) return;
+        foreach (Animation a in pivot.GetComponentsInChildren<Animation>())
+        {
+            if (a.clip == null || a.clip.length <= 0f) continue;
+            a.enabled = false;
+            a.clip.SampleAnimation(a.gameObject, Time.unscaledTime % a.clip.length);
         }
     }
 

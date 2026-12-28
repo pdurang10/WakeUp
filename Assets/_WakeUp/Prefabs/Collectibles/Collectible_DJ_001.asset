@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0514d6abfb43e104293003ab1be7ecd3, type: 3}
+  m_Name: Collectible_DJ_001
+  m_EditorClassIdentifier: Assembly-CSharp::HorrorItemData
+  itemId: collectible_dj_001
+  displayName: DJ
+  category: 6
+  shortDescription: Coche azul con grandes altavoces.
+  inventoryIcon: {fileID: 21300000, guid: f9d2efc6e6f40f84f9449fe12024801d, type: 3}
+  inspectionText: Coche de Cars.
+  loreText: Es uno de los coches que intenta robar a Mack.
+  inspectionPrefab: {fileID: 3032868768105193633, guid: 39c393d7d6986264da95e841d3b08cdd, type: 3}
+  inspectionScale: 1
+  inspectionRotationOffset: {x: 0, y: 180, z: 0}
+  tapeAudio: {fileID: 0}
+  isImportant: 0
+  throwPrefab: {fileID: 0}

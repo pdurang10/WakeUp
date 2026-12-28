@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: collectible_deadpool_001
   displayName: Figura Deadpool
   category: 6
-  shortDescription: Figura coleccionable.
+  shortDescription: "Figura superh\xE9roe con katanas."
   inventoryIcon: {fileID: 21300000, guid: 81794955aef7f514a9257961fe9cf698, type: 3}
   inspectionText: Figura de personaje de Marvel.
   loreText: "Dicen que una de las enfermedades m\xE1s problematicas hoy en d\xEDa le dieron los poderes necesarios para convertirse en uno de los mejores h\xE9roes."

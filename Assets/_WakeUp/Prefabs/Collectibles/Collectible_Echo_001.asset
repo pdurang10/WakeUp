@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: collectible_Ben10_001
   displayName: Figura Echo
   category: 6
-  shortDescription: "Una figura de colecci\xF3n."
+  shortDescription: "Figura blanca con s\xEDmbolo en el pecho."
   inventoryIcon: {fileID: 21300000, guid: 9bc1bf64b4cdef5468f3cef25c90bbc2, type: 3}
   inspectionText: Figura personaje Ben10.
   loreText: Uno de los muchos personajes en los que Ben 10 se puede llegar a transformar.
