@@ -1,0 +1,5 @@
+newmtl Poly
+Kd 1 1 1
+Ks 0 0 0
+map_Kd Poly_color.jpg
+map_Bump Poly_normal.jpg

@@ -306,6 +306,10 @@ public class MenuPausa : MonoBehaviour
             }
         }
 
+        // Los coleccionables se guardan en la misma operación de guardado de la partida.
+        if (HorrorInventory.Instance != null)
+            HorrorInventory.Instance.SavePersistentCollectibles();
+
         PlayerPrefs.SetInt(ClaveGuardada, 1);
         PlayerPrefs.Save();
 
@@ -443,6 +447,8 @@ public class MenuPausa : MonoBehaviour
         PlayerPrefs.DeleteKey(ClaveMonY);
         PlayerPrefs.DeleteKey(ClaveMonZ);
         PlayerPrefs.DeleteKey(ClaveMonRotY);
+        // Una partida nueva empieza también con la colección vacía.
+        PlayerPrefs.DeleteKey(HorrorInventory.CollectiblesSaveKey);
         PlayerPrefs.Save();
     }
 }

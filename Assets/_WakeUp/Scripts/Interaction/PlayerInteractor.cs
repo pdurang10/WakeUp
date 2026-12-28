@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -27,6 +26,16 @@ public class PlayerInteractor : MonoBehaviour
 
         if (Physics.Raycast(ray, out RaycastHit hit, distance))
         {
+            // Los coleccionables se inspeccionan antes que el resto de interactuables.
+            HorrorCollectiblePickup collectible =
+                hit.collider.GetComponentInParent<HorrorCollectiblePickup>();
+
+            if (collectible != null)
+            {
+                collectible.Interact();
+                return;
+            }
+
             TableroInteractable tablero =
                 hit.collider.GetComponentInParent<TableroInteractable>();
 
