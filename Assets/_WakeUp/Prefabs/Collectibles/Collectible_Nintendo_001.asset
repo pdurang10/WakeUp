@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0514d6abfb43e104293003ab1be7ecd3, type: 3}
+  m_Name: Collectible_Nintendo_001
+  m_EditorClassIdentifier: Assembly-CSharp::HorrorItemData
+  itemId: collectible_Nintendo_001
+  displayName: Nintendo
+  category: 6
+  shortDescription: Coleccionable Nintendo Antigua
+  inventoryIcon: {fileID: 0}
+  inspectionText: "Dispositivo nost\xE1lgico."
+  loreText: "Con este dispositivo pod\xEDas pasar horas jugando a disitntos juegos que nunca te cansarias. "
+  inspectionPrefab: {fileID: 118783087045664789, guid: 6b60294ab59537648b42e57241fecf64, type: 3}
+  inspectionScale: 1
+  inspectionRotationOffset: {x: 0, y: 180, z: 0}
+  tapeAudio: {fileID: 0}
+  isImportant: 0
+  throwPrefab: {fileID: 0}
