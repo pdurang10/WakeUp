@@ -124095,6 +124095,34 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     vectorLabel1_3: W
+--- !u!1 &815934505 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8604750617792156964, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+  m_PrefabInstance: {fileID: 8606311150561899606}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &815934506
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 815934505}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b9a8cd2e437eb644a1a43d6adc0a488, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OrdenadorSeguridad
+  jugador: {fileID: 1774308137}
+  distancia: 1.7
+  desactivarAlUsar:
+  - {fileID: 1774308138}
+  - {fileID: 1774308139}
+  anguloMirada: 25
+  monstruo: {fileID: 1979827852}
+  distanciaPeligro: 4
+  codigoSecreto: 4721
+  victoriasParaDesbloquear: 5
+  fondoPantalla: {fileID: 0}
 --- !u!1 &816904155
 GameObject:
   m_ObjectHideFlags: 0
@@ -339109,6 +339137,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8604899346885453194, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1518052956}
+    - targetCorrespondingSourceObject: {fileID: 8604750617792156964, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 815934506}
     - targetCorrespondingSourceObject: {fileID: 8605195005540887736, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 983947658}
