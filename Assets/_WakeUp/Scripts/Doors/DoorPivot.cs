@@ -101,7 +101,8 @@ public class DoorPivot : MonoBehaviour
         foreach (Transform part in movingParts) part.SetParent(pivot, true);
         InicializarAudio();
     }
-    public void Interact() { isOpen = !isOpen; }
+    [HideInInspector] public bool bloqueada;
+    public void Interact() { if (bloqueada) return; isOpen = !isOpen; }
     private void Update()
     {
         if (pivot == null) return;
