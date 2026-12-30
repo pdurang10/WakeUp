@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: collectible_Nintendo_001
   displayName: Nintendo
   category: 6
-  shortDescription: Coleccionable Nintendo Antigua
+  shortDescription: Coleccionable Nintendo Antigua.
   inventoryIcon: {fileID: 0}
   inspectionText: "Dispositivo nost\xE1lgico."
   loreText: "Con este dispositivo pod\xEDas pasar horas jugando a disitntos juegos que nunca te cansarias. "

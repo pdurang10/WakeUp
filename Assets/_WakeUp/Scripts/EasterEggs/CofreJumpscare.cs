@@ -14,6 +14,9 @@ public class CofreJumpscare : MonoBehaviour
     public float anguloMirada = 35f;
     public MonoBehaviour[] desactivarDuranteSusto;
 
+    [Tooltip("Márcalo si el aviso sale por detrás del cofre")]
+    public bool invertirFrente;
+
     [Header("Modelos (hijos de este objeto)")]
     public GameObject cofreNormal;
     public GameObject mimico;
@@ -31,7 +34,16 @@ public class CofreJumpscare : MonoBehaviour
 
     void Start()
     {
-        if (coleccionable) coleccionable.SetActive(false);
+        if (coleccionable == null)
+            Debug.LogWarning("EventoCofre: el campo Coleccionable está vacío.", this);
+        else
+        {
+            // Si se ha arrastrado el prefab de la carpeta, se crea una copia delante del cofre
+            if (!coleccionable.scene.IsValid())
+                coleccionable = Instantiate(coleccionable, Centro() + Frente() * 0.9f - Vector3.up * AlturaCentro(),
+                                            coleccionable.transform.rotation);
+            coleccionable.SetActive(false);
+        }
         if (mimico) mimico.SetActive(false);
 
         var go = new GameObject("CanvasCofre", typeof(Canvas), typeof(CanvasScaler));
@@ -51,7 +63,7 @@ public class CofreJumpscare : MonoBehaviour
         if (abierto || jugador == null) return;
 
         bool disponible = Time.timeScale > 0f &&
-                          Vector3.Distance(jugador.position, transform.position) <= distancia && Mirando();
+                          Vector3.Distance(jugador.position, Centro()) <= distancia && Delante() && Mirando();
         aviso.enabled = disponible;
 
 #if ENABLE_INPUT_SYSTEM
@@ -62,13 +74,40 @@ public class CofreJumpscare : MonoBehaviour
         if (disponible && pulsada) StartCoroutine(Abrir());
     }
 
+    Bounds Limites()
+    {
+        var r = cofreNormal ? cofreNormal.GetComponentInChildren<Renderer>() : null;
+        return r ? r.bounds : new Bounds(transform.position, Vector3.zero);
+    }
+
+    Vector3 Centro() { return Limites().center; }
+    float AlturaCentro() { return Limites().extents.y; }
+
+    Vector3 Frente()
+    {
+        var t = cofreNormal ? cofreNormal.transform : transform;
+        return invertirFrente ? -t.forward : t.forward;
+    }
+
+    bool Delante()
+    {
+        Vector3 lado = Vector3.ProjectOnPlane(jugador.position - Centro(), Vector3.up);
+        return Vector3.Angle(Frente(), lado) <= 70f;
+    }
+
     bool Mirando()
     {
         var cam = Camera.main;
         if (cam == null) return true;
-        var r = cofreNormal ? cofreNormal.GetComponentInChildren<Renderer>() : null;
-        Vector3 centro = r ? r.bounds.center : transform.position;
-        return Vector3.Angle(cam.transform.forward, centro - cam.transform.position) <= anguloMirada;
+        return Vector3.Angle(cam.transform.forward, Centro() - cam.transform.position) <= anguloMirada;
+    }
+
+    // Flecha verde en la escena: indica por dónde se abre
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.green;
+        Gizmos.DrawRay(Centro(), Frente() * 1.5f);
+        Gizmos.DrawWireSphere(Centro() + Frente() * 1.5f, 0.1f);
     }
 
     IEnumerator Abrir()
