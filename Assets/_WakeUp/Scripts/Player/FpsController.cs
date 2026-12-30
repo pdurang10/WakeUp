@@ -106,6 +106,7 @@ public class FpsController : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f) return; // en pausa o en menús no toques el ratón
         if (unlockCursor.WasPressedThisFrame())
             SetCursor(false);
 

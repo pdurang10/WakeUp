@@ -270381,8 +270381,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 27b639f47840847448db83102236ac7b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MazeFogZone
-  fogColor: {r: 0.6377357, g: 0.6341259, b: 0.6341259, a: 0.50980395}
-  fogDensity: 0.03
+  fogColor: {r: 0.6981132, g: 0.6981132, b: 0.6981132, a: 0.3137255}
+  fogDensity: 0.01
   fadeTime: 1.5
 --- !u!1 &1746198440
 GameObject:
