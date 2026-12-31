@@ -141,7 +141,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9509bf24a2ad85e499b9c5074e0e101c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 24.739
+      value: 24.687
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9509bf24a2ad85e499b9c5074e0e101c, type: 3}
       propertyPath: m_LocalPosition.y
@@ -149,7 +149,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9509bf24a2ad85e499b9c5074e0e101c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -17.338
+      value: -17.34
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9509bf24a2ad85e499b9c5074e0e101c, type: 3}
       propertyPath: m_LocalRotation.w
@@ -186,7 +186,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 9509bf24a2ad85e499b9c5074e0e101c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1225044610}
   m_SourcePrefab: {fileID: 100100000, guid: 9509bf24a2ad85e499b9c5074e0e101c, type: 3}
 --- !u!1 &949781
 GameObject:
@@ -156443,9 +156446,13 @@ MonoBehaviour:
   alturaOjos: 1.1
   ojosAdelante: 0
   duracion: 40
-  vueltas: 8
-  inclinacion: 20
-  segundosPorBalanceo: 7
+  inclinacion: 45
+  balanceosPorTanda: 7
+  segundosPorBalanceo: 4
+  segundosPorVuelta: 3
+  velocidadMinima: 1
+  velocidadMaxima: 8
+  pasoVelocidad: 0.75
   musica: {fileID: 0}
 --- !u!1 &1047813327
 GameObject:
@@ -189552,6 +189559,35 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1224608443}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1225044608 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 9509bf24a2ad85e499b9c5074e0e101c, type: 3}
+  m_PrefabInstance: {fileID: 422153}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1225044610
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1225044608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e86fbb3217fb154aa7e3e3b345af7b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CartelNeon
+  modo: 4
+  colores:
+  - {r: 0, g: 0.35, b: 1, a: 1}
+  - {r: 1, g: 0.1, b: 0.6, a: 1}
+  - {r: 0.31764707, g: 0.98490566, b: 0.3254902, a: 1}
+  brillo: 1.5
+  velocidad: 1.3
+  crearLuz: 1
+  intensidadLuz: 2
+  alcanceLuz: 5
+  separacionLuz: 0.3
+  invertirLado: 0
 --- !u!43 &1225272039
 Mesh:
   m_ObjectHideFlags: 0

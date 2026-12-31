@@ -17,10 +17,16 @@ public class CoheteArcade : MonoBehaviour
     public float ojosAdelante = 0f;
 
     [Header("Viaje")]
-    public float duracion = 30f;
-    public int vueltas = 4;                  // vueltas completas (0 = no gira)
+    public float duracion = 30f;             // termina al acabar el movimiento en curso
     public float inclinacion = 12f;          // grados hacia delante y atrás
+    public int balanceosPorTanda = 2;
     public float segundosPorBalanceo = 3f;
+    public float segundosPorVuelta = 5f;
+
+    [Header("Velocidad (W / S durante el viaje)")]
+    public float velocidadMinima = 0.5f;
+    public float velocidadMaxima = 3f;
+    public float pasoVelocidad = 0.25f;
     public AudioClip musica;                 // opcional
 
     enum Estado { Libre, Sentado, Viajando }
@@ -31,7 +37,9 @@ public class CoheteArcade : MonoBehaviour
     Quaternion[] rotBase;
     Vector3 pivote, delante, derecha, ojos;
     Quaternion giro = Quaternion.identity;
-    float inicio, miraX, miraY, cercaOriginal;
+    float inicio, fase, velocidad, miraX, miraY, cercaOriginal;
+    bool girando;
+    Renderer[] visibles;
     Vector3 camPos;
     Quaternion camRot;
     CharacterController cuerpo;
@@ -67,6 +75,8 @@ public class CoheteArcade : MonoBehaviour
         derecha = Vector3.Cross(Vector3.up, delante);
         ojos = a.center + Vector3.up * a.size.y * alturaOjos + delante * a.size.y * ojosAdelante;
 
+        visibles = GetComponentsInChildren<Renderer>();
+
         audioViaje = gameObject.AddComponent<AudioSource>();
         audioViaje.playOnAwake = false;
         audioViaje.loop = true;
@@ -76,7 +86,7 @@ public class CoheteArcade : MonoBehaviour
     {
         if (estado == Estado.Libre)
         {
-            if (Cerca() && TeclaE()) Subir();
+            if (Cerca() && Mirando() && TeclaE()) Subir();
         }
         else if (estado == Estado.Sentado)
         {
@@ -141,6 +151,10 @@ public class CoheteArcade : MonoBehaviour
     {
         estado = Estado.Viajando;
         inicio = Time.time;
+        fase = 0f;
+        velocidad = 1f;
+        girando = false;
+        audioViaje.pitch = 1f;
         if (musica)
         {
             audioViaje.clip = musica;
@@ -148,22 +162,41 @@ public class CoheteArcade : MonoBehaviour
         }
     }
 
+    // Alterna: balanceo adelante y atrás, vuelta completa, balanceo, vuelta...
     void Viajar()
     {
-        float t = Time.time - inicio;
-        if (t >= duracion)
+        if (TeclaW()) velocidad += pasoVelocidad;
+        if (TeclaS()) velocidad -= pasoVelocidad;
+        velocidad = Mathf.Clamp(velocidad, velocidadMinima, velocidadMaxima);
+        audioViaje.pitch = Mathf.Lerp(1f, velocidad, 0.3f);
+
+        float segundos = girando ? segundosPorVuelta : segundosPorBalanceo * balanceosPorTanda;
+        fase += Time.deltaTime * velocidad / Mathf.Max(0.1f, segundos);
+
+        // Cada tramo empieza y acaba en la posición de reposo
+        if (fase >= 1f)
         {
-            Mover(Quaternion.identity);
-            audioViaje.Stop();
-            estado = Estado.Sentado;
-            return;
+            if (Time.time - inicio >= duracion)
+            {
+                Mover(Quaternion.identity);
+                audioViaje.Stop();
+                estado = Estado.Sentado;
+                return;
+            }
+            fase = 0f;
+            girando = !girando;
         }
 
-        // arranca y frena suavemente durante 3 segundos
-        float fuerza = Mathf.SmoothStep(0f, 1f, Mathf.Min(t, duracion - t) / 3f);
-        float balanceo = Mathf.Sin(t * 2f * Mathf.PI / segundosPorBalanceo) * inclinacion * fuerza;
-        float rumbo = 360f * vueltas * Mathf.SmoothStep(0f, 1f, t / duracion);
-        Mover(Quaternion.AngleAxis(rumbo, Vector3.up) * Quaternion.AngleAxis(balanceo, derecha));
+        if (girando)
+        {
+            Mover(Quaternion.AngleAxis(360f * Mathf.SmoothStep(0f, 1f, fase), Vector3.up));
+        }
+        else
+        {
+            float suave = Mathf.Clamp01(Mathf.Min(fase, 1f - fase) * 4f);
+            float angulo = Mathf.Sin(fase * balanceosPorTanda * 2f * Mathf.PI) * inclinacion * suave;
+            Mover(Quaternion.AngleAxis(angulo, derecha));
+        }
     }
 
     void Mover(Quaternion nuevo)
@@ -180,11 +213,21 @@ public class CoheteArcade : MonoBehaviour
         return d.magnitude < distancia;
     }
 
+    // ¿El centro de la pantalla apunta a alguna pieza de la máquina?
+    bool Mirando()
+    {
+        var rayo = new Ray(camara.transform.position, camara.transform.forward);
+        foreach (var x in visibles)
+            if (x && x.bounds.IntersectRay(rayo)) return true;
+        return false;
+    }
+
     void OnGUI()
     {
         string texto = null;
-        if (estado == Estado.Libre && Cerca()) texto = "[E] Subirte al cohete";
+        if (estado == Estado.Libre && Cerca() && Mirando()) texto = "[E] Subirte al cohete";
         else if (estado == Estado.Sentado) texto = "[E] Poner en marcha     [Q] Bajarte";
+        else if (estado == Estado.Viajando) texto = "[W] / [S]  Velocidad x" + velocidad.ToString("0.00");
         if (texto == null) return;
 
         var estilo = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter };
@@ -220,10 +263,14 @@ public class CoheteArcade : MonoBehaviour
 #if ENABLE_INPUT_SYSTEM
     static bool TeclaE() => Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
     static bool TeclaQ() => Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame;
+    static bool TeclaW() => Keyboard.current != null && Keyboard.current.wKey.wasPressedThisFrame;
+    static bool TeclaS() => Keyboard.current != null && Keyboard.current.sKey.wasPressedThisFrame;
     static Vector2 Raton() => Mouse.current != null ? Mouse.current.delta.ReadValue() * 0.1f : Vector2.zero;
 #else
     static bool TeclaE() => Input.GetKeyDown(KeyCode.E);
     static bool TeclaQ() => Input.GetKeyDown(KeyCode.Q);
+    static bool TeclaW() => Input.GetKeyDown(KeyCode.W);
+    static bool TeclaS() => Input.GetKeyDown(KeyCode.S);
     static Vector2 Raton() => new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y")) * 2f;
 #endif
 }
