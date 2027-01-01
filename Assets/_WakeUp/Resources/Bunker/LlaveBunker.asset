@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: "Llave del b\xFAnker"
   category: 5
   shortDescription: Pesada y oxidada.
-  inventoryIcon: {fileID: 21300000, guid: fe033b0f35ed44441824a65c7cac5591, type: 3}
+  inventoryIcon: {fileID: 21300000, guid: 2edb5ff6c20b84849b324b34089f512c, type: 3}
   inspectionText: "En la etiqueta, con letra de ni\xF1o: \xABla de salir\xBB."
   loreText: "Esta llave permite salir al exterior a los ni\xF1os que dejaron de comportarse mal."
   inspectionPrefab: {fileID: 8681240041443528171, guid: 9b09d92590265c846a9c522297fceb21, type: 3}
