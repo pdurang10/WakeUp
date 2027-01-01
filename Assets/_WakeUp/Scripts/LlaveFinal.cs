@@ -1,9 +1,10 @@
 using System.Collections;
 using UnityEngine;
 
-// La llave del despacho: al cogerla empieza el final.
+// La llave del despacho: al guardarla empieza el final.
 public class LlaveFinal : MonoBehaviour
 {
+    public HorrorItemData llaveItem;
     public Escotilla escotilla;
     public Transform[] peluches, sitiosNuevos;
     public AudioClip sonidoLlave, portazo, risas;
@@ -15,14 +16,20 @@ public class LlaveFinal : MonoBehaviour
 
     void Update()
     {
-        if (cogida || !Interaccion.Mira(transform, 2.2f)) return;
-        Monedero.Yo.Aviso("[E] Coger la llave");
-        if (Monedero.TeclaE()) StartCoroutine(Final());
+        if (cogida || Time.timeScale == 0f || !Interaccion.Mira(transform, 2.2f)) return;
+        Monedero.Yo.Aviso("[E] Examinar la llave");
+        if (!Monedero.TeclaE()) return;
+        var ui = FindFirstObjectByType<HorrorCollectibleInspectionUI>(FindObjectsInactive.Include);
+        if (!ui || !llaveItem) { Debug.LogError("Falta la inspección o ejecutar Tools > Conectar bunker al inventario."); return; }
+        if (ui.Open(llaveItem, null)) StartCoroutine(Final(ui));
     }
 
-    IEnumerator Final()
+    IEnumerator Final(HorrorCollectibleInspectionUI ui)
     {
         cogida = true;
+        while (ui.IsOpen) yield return null;
+        if (!HorrorInventory.Instance.HasItem(llaveItem.itemId)) { cogida = false; yield break; }   // canceló
+
         Conseguida = true;
         Interaccion.Sonar(sonidoLlave);
         foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;

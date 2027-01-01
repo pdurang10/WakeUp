@@ -7,6 +7,8 @@ public class RegueroMonedas : MonoBehaviour
 {
     public GameObject modeloMoneda;          // vacío = moneda provisional
     public AudioClip sonidoMoneda;
+    public HorrorItemData[] monedas;        // las asigna Tools > Conectar bunker al inventario
+    public HorrorItemData monedaItem;        // la asigna Tools > Conectar bunker al inventario
     public float separacion = 1.5f;
     public float altura = 1f;                // sobre cada punto del camino
     public float escala = 1f;
@@ -15,6 +17,7 @@ public class RegueroMonedas : MonoBehaviour
     public int monedasOxidadas = 5;          // las últimas del camino
 
     public bool seguirPasillos = true;       // busca el camino con el NavMesh
+    public int maximoMonedas = 60;           // 0 = sin límite
     public string agente = "MoneyPath";        // Agent Type del NavMesh
     public float margenPared = 0.6f;         // separa las monedas de los setos
 
@@ -28,12 +31,15 @@ public class RegueroMonedas : MonoBehaviour
         var camino = Camino();
         if (seguirPasillos && RutaNavMesh() == null)
             Debug.LogWarning("Reguero: no hay camino en el NavMesh entre los puntos; uso la curva simple.");
+        float paso = Mathf.Max(0.3f, separacion), total = 0f;
+        for (int i = 0; i + 1 < camino.Count; i++) total += Vector3.Distance(camino[i], camino[i + 1]);
+        if (maximoMonedas > 0) paso = Mathf.Max(paso, total / maximoMonedas);
         for (int i = 0; i + 1 < camino.Count; i++)
         {
             Vector3 a = camino[i], b = camino[i + 1];
             float largo = Vector3.Distance(a, b);
             float d = resto;
-            for (; d <= largo; d += Mathf.Max(0.3f, separacion))
+            for (; d <= largo; d += paso)
                 Crear(Vector3.Lerp(a, b, largo > 0f ? d / largo : 0f) + Vector3.up * altura);
             resto = d - largo;
         }
@@ -55,13 +61,33 @@ public class RegueroMonedas : MonoBehaviour
             }
     }
 
+    readonly List<HorrorItemData> bolsa = new List<HorrorItemData>();
+
+    // Al azar sin repetir hasta que hayan salido todas
+    HorrorItemData Sortear()
+    {
+        if (monedas == null || monedas.Length == 0) return monedaItem;
+        if (bolsa.Count == 0) bolsa.AddRange(monedas);
+        int i = Random.Range(0, bolsa.Count);
+        var elegida = bolsa[i];
+        bolsa.RemoveAt(i);
+        return elegida;
+    }
+
     void Crear(Vector3 posicion)
     {
+        var ficha = Sortear();
         var raiz = new GameObject("Moneda");
         raiz.transform.position = posicion;
 
         GameObject visual;
-        if (modeloMoneda)
+        if (ficha && ficha.inspectionPrefab)
+        {
+            visual = Instantiate(ficha.inspectionPrefab, raiz.transform);
+            visual.transform.localPosition = Vector3.zero;
+            visual.transform.localScale = Vector3.one * (0.3f * escala);
+        }
+        else if (modeloMoneda)
         {
             visual = Instantiate(modeloMoneda, raiz.transform);
             visual.transform.localPosition = Vector3.zero;
@@ -81,7 +107,9 @@ public class RegueroMonedas : MonoBehaviour
             m.EnableKeyword("_EMISSION");
             m.SetColor("_EmissionColor", oro * 0.8f);
         }
-        raiz.AddComponent<Moneda>().sonido = sonidoMoneda;
+        var moneda = raiz.AddComponent<Moneda>();
+        moneda.sonido = sonidoMoneda;
+        moneda.item = ficha;
         creadas.Add(raiz);
     }
 

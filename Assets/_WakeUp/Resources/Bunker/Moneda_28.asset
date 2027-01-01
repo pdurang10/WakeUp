@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0514d6abfb43e104293003ab1be7ecd3, type: 3}
+  m_Name: Moneda_28
+  m_EditorClassIdentifier: Assembly-CSharp::HorrorItemData
+  itemId: moneda_28
+  displayName: 25 centavos cubanos
+  category: 6
+  shortDescription: 'Moneda extranjera: 25 centavos cubanos.'
+  inventoryIcon: {fileID: 21300000, guid: 1bf1a35290ca8124baabeee1f1785c99, type: 3}
+  inspectionText: "Alguien las dej\xF3 en el suelo para que las siguieras. 25 centavos cubanos."
+  loreText: "Alguien las dej\xF3 en el suelo para que las siguieras. 25 centavos cubanos."
+  inspectionPrefab: {fileID: 8027190755489167890, guid: 147e51fce83f84c48995628376858e96, type: 3}
+  inspectionScale: 1
+  inspectionRotationOffset: {x: 0, y: 0, z: 0}
+  tapeAudio: {fileID: 0}
+  isImportant: 0
+  throwPrefab: {fileID: 0}

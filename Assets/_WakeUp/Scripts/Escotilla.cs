@@ -26,12 +26,7 @@ public class Escotilla : MonoBehaviour
 
     void Update()
     {
-        if (viajando || !Camera.main) return;
-        // basta con estar cerca: no depende de la mirada ni de los colliders
-        Vector3 d = Camera.main.transform.position - transform.position;
-        if (Mathf.Abs(d.y) > 3f) return;
-        d.y = 0f;
-        if (d.magnitude > distancia) return;
+        if (viajando || !Monedero.Mirando(transform, distancia)) return;   // solo si la miras de cerca
         Monedero.Yo.Aviso("[E] Abrir la escotilla y bajar");
         if (Monedero.TeclaE()) StartCoroutine(Bajar());
     }

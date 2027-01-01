@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0514d6abfb43e104293003ab1be7ecd3, type: 3}
+  m_Name: Moneda_24
+  m_EditorClassIdentifier: Assembly-CSharp::HorrorItemData
+  itemId: moneda_24
+  displayName: Franco belga de Alberto II
+  category: 6
+  shortDescription: 'Moneda extranjera: Franco belga de Alberto II.'
+  inventoryIcon: {fileID: 21300000, guid: aebbc11fc0019874b867219c95c6c8b6, type: 3}
+  inspectionText: "Alguien las dej\xF3 en el suelo para que las siguieras. Franco belga de Alberto II."
+  loreText: "Alguien las dej\xF3 en el suelo para que las siguieras. Franco belga de Alberto II."
+  inspectionPrefab: {fileID: 2523522525931998800, guid: 73c819ad53b630a4d8f5b230ca4288c6, type: 3}
+  inspectionScale: 1
+  inspectionRotationOffset: {x: 0, y: 0, z: 0}
+  tapeAudio: {fileID: 0}
+  isImportant: 0
+  throwPrefab: {fileID: 0}

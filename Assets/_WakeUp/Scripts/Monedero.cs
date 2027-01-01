@@ -35,7 +35,7 @@ public class Monedero : MonoBehaviour
         estilo.normal.textColor = Color.white;
         float w = Screen.width, h = Screen.height, f = estilo.fontSize;
 
-        if (monedas > 0) GUI.Box(new Rect(w - f * 10f, f, f * 9f, f * 2f), "Monedas: " + monedas, estilo);
+        if (Time.timeScale == 0f) return;       // inventario o inspección abiertos
         if (Time.frameCount - frameAviso <= 1) Caja(aviso, h * 0.66f, estilo);
         if (Time.time < finMensaje) Caja(mensaje, h * 0.12f, estilo);
     }
